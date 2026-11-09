@@ -12,7 +12,7 @@ if not "%~1"=="" set "TARGET=%~1"
 if not exist "%TARGET%\." mkdir "%TARGET%"
 if errorlevel 1 exit /b 1
 
-for /d %%D in ("%~dp0simp-*") do (
+for /d %%D in ("%~dp0*") do (
     if exist "%%~fD\SKILL.md" (
         if not exist "%TARGET%\%%~nxD\." mkdir "%TARGET%\%%~nxD"
         if errorlevel 1 exit /b 1

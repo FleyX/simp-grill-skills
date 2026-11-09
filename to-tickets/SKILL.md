@@ -1,10 +1,10 @@
 ---
-name: simp-to-tickets
+name: to-tickets
 description: "Break a persisted PRD into tracer-bullet tickets with blocking edges, persisted as local markdown under .scratch/ (never committed)."
 disable-model-invocation: true
 ---
 
-# Simp To Tickets
+# To Tickets
 
 Break the persisted PRD into **tickets** — tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
@@ -18,7 +18,7 @@ Ensure `.scratch/` is in the project's `.gitignore`. If it isn't, add it (a one-
 
 ### 1. Gather context
 
-Read the PRD in full using the path supplied by `/simp-to-spec` in the conversation or passed explicitly as an argument. Independent invocation in a fresh context requires an explicit PRD path. If no PRD path is available, stop and ask for it; do not invoke `/simp-to-spec` or `/simp-grill` to fill the gap.
+Read the PRD in full using the path supplied by `/to-spec` in the conversation or passed explicitly as an argument. Independent invocation in a fresh context requires an explicit PRD path. If no PRD path is available, stop and ask for it; do not invoke `/to-spec` or `/grill` to fill the gap.
 
 ### 2. Explore the codebase (optional)
 
@@ -37,7 +37,7 @@ Look for opportunities to prefactor first — "make the change easy, then make t
 
 </vertical-slice-rules>
 
-Give each ticket its **blocking edges** — the tickets that must complete before it can start. A ticket with no blockers is eligible for an explicit `/simp-implement` invocation, not automatic implementation.
+Give each ticket its **blocking edges** — the tickets that must complete before it can start. A ticket with no blockers is eligible for an explicit `/implement` invocation, not automatic implementation.
 
 **Wide refactors are the exception to vertical slicing.** A wide refactor is one mechanical change (rename a column, retype a shared symbol) whose blast radius fans across the codebase, so no vertical slice can land green. Sequence it as **expand–contract**: first add the new form beside the old (nothing breaks), then migrate call sites in batches sized by blast radius (each batch a ticket blocked by the expand, old form still present so each batch stays green), finally delete the old form in a ticket blocked by every migrate batch.
 
@@ -76,8 +76,8 @@ Apart from the required PRD reference, avoid specific file paths or code snippet
 
 ### 6. Stop at the stage boundary
 
-Present the published tickets and STOP. Do not invoke `/simp-implement` or `/simp-implement-tdd`, even if the user approved the breakdown or originally requested implementation. Approval publishes the tickets; it does not authorize development.
+Present the published tickets and STOP. Do not invoke `/implement` or `/implement-tdd`, even if the user approved the breakdown or originally requested implementation. Approval publishes the tickets; it does not authorize development.
 
-You may explain that the user can explicitly invoke `/simp-implement` for one eligible ticket in a fresh context, or use `/simp-implement --all` to implement the feature's tickets sequentially. The TDD variant supports the same `--all` behaviour.
+You may explain that the user can explicitly invoke `/implement` for one eligible ticket in a fresh context, or use `/implement --all` to implement the feature's tickets sequentially. The TDD variant supports the same `--all` behaviour.
 
 If you realize you have crossed this boundary, stop immediately, disclose what was produced, and leave it in place. Do not delete it or continue implementation; wait for the user's instruction.

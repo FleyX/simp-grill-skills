@@ -21,7 +21,7 @@ target_dir="${1:-$HOME/.agents/skills}"
 mkdir -p -- "$target_dir"
 
 installed=0
-for skill_dir in "$script_dir"/simp-*; do
+for skill_dir in "$script_dir"/*; do
     [[ -d "$skill_dir" && -f "$skill_dir/SKILL.md" ]] || continue
 
     skill_name="${skill_dir##*/}"

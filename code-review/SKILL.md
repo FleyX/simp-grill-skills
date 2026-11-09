@@ -1,10 +1,10 @@
 ---
-name: simp-code-review
+name: code-review
 description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes — Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating PRD/ticket asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Invoke manually — for a finished feature, a PR, or any 'review since X' request."
 disable-model-invocation: true
 ---
 
-# Simp Code Review
+# Code Review
 
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
@@ -13,7 +13,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
 
-This skill is **never invoked automatically** — not by `/simp-implement` (which does its own lightweight per-ticket review), not at the end of a feature. The user decides when a full review is worth its cost.
+This skill is **never invoked automatically** — not by `/implement` (which does its own lightweight per-ticket review), not at the end of a feature. The user decides when a full review is worth its cost.
 
 ## Process
 

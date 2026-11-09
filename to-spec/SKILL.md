@@ -1,14 +1,14 @@
 ---
-name: simp-to-spec
+name: to-spec
 description: "Synthesise the current conversation into a lightweight spec and persist it as a local snapshot PRD under .scratch/. No interview — just synthesis of what was already discussed."
 disable-model-invocation: true
 ---
 
-# Simp To Spec
+# To Spec
 
 Take the current conversation context and codebase understanding and produce a spec (aka PRD). Do NOT interview the user — just synthesise what you already know.
 
-When following `/simp-grill`, run this in the **same unbroken context window** — the spec builds on that thinking. Independent invocation is also allowed when the conversation already contains enough requirement context. If the input is insufficient, stop and ask for the missing input; do not interview the user or invoke `/simp-grill` to fill the gap.
+When following `/grill`, run this in the **same unbroken context window** — the spec builds on that thinking. Independent invocation is also allowed when the conversation already contains enough requirement context. If the input is insufficient, stop and ask for the missing input; do not interview the user or invoke `/grill` to fill the gap.
 
 Every invocation persists a PRD. There is no persistence flag.
 
@@ -69,12 +69,12 @@ References to relevant ADRs by number, or "None".
 - PRDs are local, long-term snapshots: never commit or edit them. A later requirement gets a new PRD rather than amending an old one.
 - Do not create a PRD index or supersede declarations. Each PRD records the intent of one requirement; code and tests remain the authority on current behaviour.
 - Keep PRDs when cleaning up tickets and dev docs.
-- **ADR check.** If the conversation settled a decision that is hard to reverse, surprising without context, and the result of a real trade-off, record it as a new ADR per the `/simp-grill` ADR rules, and reference it from Related ADRs.
+- **ADR check.** If the conversation settled a decision that is hard to reverse, surprising without context, and the result of a real trade-off, record it as a new ADR per the `/grill` ADR rules, and reference it from Related ADRs.
 
 ### 5. Stop at the stage boundary
 
-Present the spec and STOP. Do not invoke `/simp-to-tickets`, create tickets, or implement any part of the spec. Agreement on test seams, approval of the spec, or an earlier request listing later stages is not authorization to continue.
+Present the spec and STOP. Do not invoke `/to-tickets`, create tickets, or implement any part of the spec. Agreement on test seams, approval of the spec, or an earlier request listing later stages is not authorization to continue.
 
-You may suggest `/simp-to-tickets` as the next command without running it. The user must explicitly invoke it in a later message. A later invocation may use the PRD path in a fresh context.
+You may suggest `/to-tickets` as the next command without running it. The user must explicitly invoke it in a later message. A later invocation may use the PRD path in a fresh context.
 
 If you realize you have crossed this boundary, stop immediately, disclose what was produced, and leave it in place. Do not delete it or continue the later stage; wait for the user's instruction.

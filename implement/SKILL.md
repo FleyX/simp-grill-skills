@@ -1,14 +1,14 @@
 ---
-name: simp-implement
-description: "Implement one ticket, or all tickets in a feature with --all: primary model writes dev docs, secondary models implement, primary reviews, then tickets are closed. No TDD (for test-first, use simp-implement-tdd)."
+name: implement
+description: "Implement one ticket, or all tickets in a feature with --all: primary model writes dev docs, secondary models implement, primary reviews, then tickets are closed. No TDD (for test-first, use implement-tdd)."
 disable-model-invocation: true
 ---
 
-# Simp Implement
+# Implement
 
 Implement tickets via a **primary → secondary → primary** pipeline. The primary model (you) does the two quality-sensitive ends — planning and review. The secondary model does the token-heavy middle — reading code, editing, running tests.
 
-Tickets live at `.scratch/<feature-slug>/issues/<NN>-<slug>.md` (from `/simp-to-tickets`). Work the frontier: any ticket whose blockers are all resolved.
+Tickets live at `.scratch/<feature-slug>/issues/<NN>-<slug>.md` (from `/to-tickets`). Work the frontier: any ticket whose blockers are all resolved.
 
 ## Arguments and ticket selection
 
@@ -75,7 +75,7 @@ The prompt must include:
 
 ### 3. Review (primary)
 
-Review the result yourself — lightweight and per-ticket. The heavy two-axis review (`/simp-code-review`) is a separate, manually-invoked skill.
+Review the result yourself — lightweight and per-ticket. The heavy two-axis review (`/code-review`) is a separate, manually-invoked skill.
 
 1. `git diff` the ticket's changes and read the diff in full.
 2. Check each acceptance criterion against the diff — every one must be demonstrably satisfied.
@@ -104,7 +104,7 @@ Only after the commit lands:
   2. If unresolved tickets remain but none are eligible, STOP and report the blocking dependency or status problem.
   3. If every ticket in the feature is resolved, report each completed ticket and its commit, then STOP.
 
-Never invoke `/simp-code-review` or any other skill. `--all` authorizes only sequential implementation within the current feature.
+Never invoke `/code-review` or any other skill. `--all` authorizes only sequential implementation within the current feature.
 
 If you realize you have crossed this boundary, stop immediately, disclose what was produced, and leave it in place. Do not delete it or continue the later work; wait for the user's instruction.
 
