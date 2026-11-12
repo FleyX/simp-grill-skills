@@ -20,6 +20,20 @@ Tickets live at `.scratch/<feature-slug>/issues/<NN>-<slug>.md` (from `/to-ticke
 - Execute tickets sequentially. After each commit, choose the lowest-numbered eligible unresolved ticket; never implement tickets in parallel.
 - Any failure, unresolved review finding, commit problem, or question requiring user judgement stops the entire batch. Do not skip the problem and continue with another ticket.
 
+## Codex CLI prerequisites
+
+On Codex CLI, before writing the dev doc, confirm native subagent tools are available and resolve an explicitly configured secondary model from the user's request or the effective `agents.default_subagent_model` setting. Do not treat the primary `model` setting or implicit inheritance as secondary configuration. If the model cannot be determined, tools are unavailable, or dispatch fails, STOP and explain the missing configuration or capability; do not implement in the primary or launch a nested `codex exec` as a fallback. Do not modify the user's configuration automatically.
+
+A minimal user-managed configuration in `~/.codex/config.toml` (or trusted project `.codex/config.toml`) is:
+
+```toml
+[agents]
+enabled = true
+default_subagent_model = "<available-secondary-model-id>"
+```
+
+Replace the placeholder with a model available to the user. This skill does not prescribe a model. An explicitly requested secondary model takes precedence over the default. Use a general-purpose subagent without a custom agent configuration that overrides the selected model. Start it with a fresh context and explicitly pass the resolved model using the host's supported spawn interface; do not copy the primary conversation into it. If the host cannot select that model, STOP rather than silently inheriting another model. See [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) for configuration and model precedence.
+
 ## Process
 
 ### 1. Write the dev doc (primary)
@@ -76,6 +90,7 @@ Work the dev doc's slices in order, two dispatches per slice, using the syntax s
 
 - **Kimi Code**: spawn `Agent` calls with `subagent_type="coder"` and **omit the `model` parameter** so the host's secondary-model default applies. NEVER pass `model="primary"` — the primary model does only the dev doc and the review.
 - **OpenCode**: spawn `Task` calls with `subagent_type="secondary"`. 
+- **Codex CLI**: use the native subagent spawn tool (for example, `spawn_agent`) with the explicitly resolved secondary model and a fresh context (`fork_turns="none"` where supported). Tester and implementer must have distinct agent identifiers, even when they use the same model. Wait for the tester and verify its red result before dispatching the implementer; wait for green before advancing to the next slice. Never fork the implementer or primary conversation into the tester. Release/close completed agents when the host supports it; if a thread limit requires replacement, start a fresh agent for the same role with only its permitted context.
 
 Across slices you may resume each role's previous agent — the tester never reads implementation code, so resuming keeps the isolation intact. Within a slice, never let one agent do both jobs.
 

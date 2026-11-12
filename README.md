@@ -6,7 +6,7 @@ A minimal, cost-conscious skill pipeline for feature development, adapted from [
 
 ## Runtime Compatibility
 
-The pipeline is designed to work with both Kimi Code and OpenCode. The
+The pipeline is designed to work with Kimi Code, OpenCode, and Codex CLI. The
 `implement`/`implement-tdd` workflows stay the same; only the
 secondary-agent dispatch syntax changes:
 
@@ -14,6 +14,7 @@ secondary-agent dispatch syntax changes:
 |---|---|---|---|
 | Kimi Code | `Agent` | `subagent_type="coder"` | Run `/secondary_model` |
 | OpenCode | `Task` | `subagent_type="secondary"` | Configure the `secondary` agent |
+| Codex CLI | Native subagent spawn | Fresh agent with an explicit secondary model | Configure `agents.default_subagent_model` |
 
 Kimi Code:
 
@@ -44,6 +45,22 @@ model: opencode-go/deepseek-v4-flash
 Implement the task described by the parent agent. Read the referenced ticket
 and dev doc first, make the required changes, and run the relevant checks.
 ```
+
+## Codex CLI
+
+Use a Codex CLI version that exposes native subagent tools and supports a separately selected subagent model. In `~/.codex/config.toml`, or a trusted project's `.codex/config.toml`, configure:
+
+```toml
+[agents]
+enabled = true
+default_subagent_model = "<available-secondary-model-id>"
+```
+
+Replace the placeholder with a model your account/provider supports; no particular model is required. You may instead explicitly name the secondary model in your request; it takes precedence over the default. The primary `model` setting alone is insufficient. Avoid custom agent model overrides for these dispatches. See the [official subagent documentation](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+
+Invoke `$implement` or `$implement-tdd` with a ticket path; add `--all` to work through that feature sequentially. The skill resolves the secondary model and starts fresh subagents with that model explicitly selected, then waits for each result before advancing. TDD uses distinct tester and implementer agents, with no inherited implementation conversation in the tester. Both roles may use the same secondary model. These are instruction-level role boundaries, not separate filesystem sandboxes.
+
+If the model configuration is missing, native subagent tools are unavailable, or the selected model cannot be dispatched, the skill stops with an explanation. It does not fall back to primary-only implementation or nested CLI sessions, and does not edit your local configuration.
 
 ## Standalone interviewing
 

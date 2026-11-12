@@ -4,12 +4,13 @@
 
 ## 运行时兼容
 
-本流水线同时支持 Kimi Code 和 OpenCode。`implement`/`implement-tdd` 的工作流保持不变,只有 secondary agent 的调用语法不同:
+本流水线支持 Kimi Code、OpenCode 和 Codex CLI。`implement`/`implement-tdd` 的工作流保持不变,只有 secondary agent 的调用语法不同:
 
 | 运行时 | 调用方式 | 目标 | 配置方式 |
 |---|---|---|---|
 | Kimi Code | `Agent` | `subagent_type="coder"` | 执行 `/secondary_model` |
 | OpenCode | `Task` | `subagent_type="secondary"` | 配置 `secondary` agent |
+| Codex CLI | 原生子代理调用 | 显式指定次级模型的全新代理 | 配置 `agents.default_subagent_model` |
 
 Kimi Code:
 
@@ -39,6 +40,22 @@ model: opencode-go/deepseek-v4-flash
 Implement the task described by the parent agent. Read the referenced ticket
 and dev doc first, make the required changes, and run the relevant checks.
 ```
+
+## Codex CLI
+
+使用提供原生子代理工具、支持单独选择子代理模型的 Codex CLI 版本。在 `~/.codex/config.toml` 或已信任项目的 `.codex/config.toml` 中配置：
+
+```toml
+[agents]
+enabled = true
+default_subagent_model = "<available-secondary-model-id>"
+```
+
+将占位符替换为当前账号或 provider 可用的模型；不限定具体模型。也可以在请求中明确指定次级模型，优先于默认配置。仅配置主模型 `model` 不满足要求。调用时避免自定义 agent 配置覆盖所选模型。参见[官方子代理文档](https://learn.chatgpt.com/docs/agent-configuration/subagents)。
+
+使用 `$implement` 或 `$implement-tdd` 并提供 ticket 路径；添加 `--all` 可按顺序完成该 feature。skill 确定次级模型后，显式指定该模型启动全新子代理，等待结果后再推进。TDD 的 tester 与 implementer 使用不同代理，tester 不继承包含实现过程的对话；两个角色可以使用同一款次级模型。这属于指令层面的角色隔离，并非独立的文件系统沙箱。
+
+缺少模型配置、原生子代理工具不可用或所选模型无法调用时，skill 停止并说明原因。不降级为主模型实现，不启动嵌套 CLI 会话，也不自动修改本机配置。
 
 ## 独立访谈
 
