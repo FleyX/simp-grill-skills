@@ -8,13 +8,13 @@ disable-model-invocation: true
 
 Interview the user relentlessly about every aspect of the requirement until you reach a shared understanding. This method applies to any domain, not only software development. Map the requirement as a decision tree and walk down every branch, resolving dependencies between decisions in order. For each question, provide your recommended answer.
 
-Work through the decision tree in **rounds**. The frontier is every decision whose prerequisites are already settled. Ask the whole current frontier in one round, numbering each question and giving your recommended answer for each. Do not ask a question whose answer depends on another question that is still open in the current round; ask it in a later round after recomputing the frontier from the user's answers. Wait for the user's answers to the current round before continuing.
+Work through the decision tree in **rounds**. The frontier is every decision whose prerequisites are already settled. Ask the whole current frontier in one round. Give each question a stable number and state your recommendation so a “yes” accepts it. Wait for the user's answers, then recompute the frontier. Questions that depend on an open answer belong in a later round.
 
-If a *fact* can be found by exploring the environment (filesystem, code, tools), look it up rather than asking. The *decisions*, though, belong to the user — put each one to them and wait for the answer.
+Look up discoverable facts yourself. Check straightforward facts directly and delegate longer investigations when the tools and the session allow it. While a fact is pending, ask the questions whose prerequisites are already settled. Bring dependent questions into a later round once you have verified the fact. If no questions are ready, finish the investigation before continuing. Put each decision to the user and wait for their answer.
 
 Keep questions at the requirement and domain level. Do not proactively ask for implementation details such as field names, index names, file paths, class names, function names, or routine technology choices. Ask about an implementation detail only when it changes externally observable behaviour, an external contract, data compatibility, or a hard-to-reverse decision.
 
-Do not act on the requirement until the user confirms shared understanding.
+Once all decisions have been answered and no relevant fact is pending, summarize the shared understanding for confirmation. Wait for that confirmation before acting on the requirement.
 
 ## Clarification techniques
 

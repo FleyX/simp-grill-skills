@@ -2,7 +2,9 @@
 
 ADRs live in `docs/adr/` with sequential numbering: `0001-slug.md`, `0002-slug.md`. Create the directory lazily — only when the first ADR is needed. Scan for the highest existing number and increment by one.
 
-ADRs are **snapshots**: once written, never edit. To revisit a decision, write a new ADR and mark the old one `superseded by ADR-NNNN`.
+ADRs are **snapshots**. When a decision is replaced, add a `Supersedes` line to the new ADR with links to the earlier ADRs it replaces. Keep the earlier files intact. Check the `Supersedes` links in newer ADRs to determine which decisions are current. A proposed ADR takes effect only when the replacement decision is accepted.
+
+Place the link after the new ADR's title, for example `**Supersedes:** [ADR-0003](./0003-old-decision.md)`.
 
 ## Template
 
@@ -18,7 +20,7 @@ That's it. An ADR can be a single paragraph. The value is in recording *that* a 
 
 Only when they add genuine value — most ADRs won't need them:
 
-- **Status** frontmatter (`proposed | accepted | superseded by ADR-NNNN`)
+- **Status** frontmatter (`proposed | accepted`)
 - **Considered Options** — when the rejected alternatives are worth remembering
 - **Consequences** — when non-obvious downstream effects need calling out
 

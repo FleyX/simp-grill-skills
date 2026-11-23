@@ -10,6 +10,8 @@ Apply the interview method and clarification rules from [grilling](../grilling/S
 
 ## Maintaining the domain model during the session
 
+Before asking the first round, read `CONTEXT.md` if present and the ADRs under `docs/adr/` relevant to the requirement. Check for superseding decisions using the [ADR format](./ADR-FORMAT.md).
+
 Before the first edit to each glossary or ADR path, check for existing changes in both the index and the working tree. Keep track of the paths and edits made during the interview for the `/to-spec` handoff.
 
 ### Challenge against the glossary
@@ -19,6 +21,10 @@ When the user uses a term that conflicts with `CONTEXT.md`, call it out immediat
 ### Cross-reference with code
 
 When the user states how something works, check whether the code agrees. Surface contradictions: "Your code cancels entire Orders, but you just said partial cancellation is possible — which is right?"
+
+### Surface ADR conflicts
+
+When a proposed requirement conflicts with an applicable ADR, cite its number and explain the conflict. Ask whether to revise the requirement or reopen the decision. If the user confirms a replacement decision, record it in a new ADR that links to the one it supersedes.
 
 ### Update CONTEXT.md inline
 
@@ -38,7 +44,7 @@ Keep glossary and ADR changes uncommitted for `/to-spec`.
 
 When the interview converges and the user confirms shared understanding, present a concise summary and STOP. Do not invoke `/to-spec`, write a spec, create tickets, or implement the requirement. Confirming shared understanding is not authorization to enter another stage, even if the original request listed later stages.
 
-Include the changed document paths and a brief description of the interview's edits in the summary, noting any paths with pre-existing changes.
+Include the changed document paths, relevant ADR numbers, and a brief description of the interview's edits in the summary. Note any paths with pre-existing changes.
 
 You may suggest `/to-spec` as the next command without running it. The user must explicitly invoke it in a later message. When they do, continue in the **same unbroken context window**. Every invocation persists a local PRD; there is no separate persistence flag.
 
