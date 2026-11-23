@@ -10,6 +10,8 @@ Apply the interview method and clarification rules from [grilling](../grilling/S
 
 ## Maintaining the domain model during the session
 
+Before the first edit to each glossary or ADR path, check for existing changes in both the index and the working tree. Keep track of the paths and edits made during the interview for the `/to-spec` handoff.
+
 ### Challenge against the glossary
 
 When the user uses a term that conflicts with `CONTEXT.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y — which is it?"
@@ -32,7 +34,11 @@ If any of the three is missing, skip the ADR. ADRs are **snapshots**: never edit
 
 ## Stage boundary
 
+Keep glossary and ADR changes uncommitted for `/to-spec`.
+
 When the interview converges and the user confirms shared understanding, present a concise summary and STOP. Do not invoke `/to-spec`, write a spec, create tickets, or implement the requirement. Confirming shared understanding is not authorization to enter another stage, even if the original request listed later stages.
+
+Include the changed document paths and a brief description of the interview's edits in the summary, noting any paths with pre-existing changes.
 
 You may suggest `/to-spec` as the next command without running it. The user must explicitly invoke it in a later message. When they do, continue in the **same unbroken context window**. Every invocation persists a local PRD; there is no separate persistence flag.
 

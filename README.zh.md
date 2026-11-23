@@ -89,6 +89,7 @@ default_subagent_model = "<available-secondary-model-id>"
 ## 核心规则
 
 - **每次生成 spec 都会落盘。** `/to-spec` 始终写入本地 PRD,不再有 `--docs` 选项,也不需要判断大改小改。
+- **`/to-spec` 会提交术语表和 ADR 变更。** 本地提交仅包含能与其他改动区分开的、属于当前需求的 `CONTEXT.md` 和 ADR 变更，也包括撰写 spec 时新建的 ADR。
 - **所有阶段都设闸门。** 每个 skill 完成自身职责后停止,可以提示下一步命令,但不得调用下一阶段。确认当前产物、回复“继续”或在最初请求中列出完整流程,都不构成跨阶段授权;用户必须在看到当前产物后明确调用下一个 skill。
 - **批量实现必须显式授权。** `--all` 授权两个实现 skill 按依赖顺序完成同一 feature 的全部 tickets,每个 ticket 使用 fresh secondary 并单独提交;任何失败或需要用户判断的问题都会停止批次,不授权其他 feature 或 skill。
 - **允许独立入口。** 输入充分时可直接调用后续 skill;在新会话独立调用 `to-tickets` 时必须显式传入 PRD 路径。输入不足时停止并说明缺什么,不自动补跑前序阶段。

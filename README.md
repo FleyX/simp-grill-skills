@@ -94,6 +94,7 @@ Use `/grilling` for a pure interview in any domain. It keeps the shared understa
 ## Rules worth knowing
 
 - **Every spec is persisted.** `/to-spec` always writes a local PRD; there is no `--docs` option or big-vs-small persistence decision.
+- **`/to-spec` commits glossary and ADR changes.** The local commit includes the current requirement's `CONTEXT.md` and ADR changes that can be isolated from other edits. It also includes any ADR created while writing the spec.
 - **Every stage has a gate.** Each skill completes its own work and stops. It may suggest the next command but must not invoke it. Approving the current output, saying “continue”, or listing the full pipeline in the original request does not authorize another stage; after seeing the current output, the user must explicitly invoke the next skill.
 - **Batch implementation is explicit.** `--all` authorizes both implementation skills to finish one feature's tickets in dependency order, with a fresh secondary and a separate commit per ticket. Any failure or question stops the batch; it never authorizes another feature or skill.
 - **Independent entry is allowed.** Invoke a later skill directly when its input is sufficient. A fresh-context `to-tickets` invocation needs an explicit PRD path. If input is missing, stop and report what is needed instead of automatically running earlier stages.

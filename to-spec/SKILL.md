@@ -1,6 +1,6 @@
 ---
 name: to-spec
-description: "Synthesise the current conversation into a lightweight spec and persist it as a local snapshot PRD under .scratch/. No interview — just synthesis of what was already discussed."
+description: "Synthesise the current conversation into a local snapshot PRD under .scratch/ and commit the glossary and ADR changes from the current requirement."
 disable-model-invocation: true
 ---
 
@@ -71,7 +71,14 @@ References to relevant ADRs by number, or "None".
 - Keep PRDs when cleaning up tickets and dev docs.
 - **ADR check.** If the conversation settled a decision that is hard to reverse, surprising without context, and the result of a real trade-off, record it as a new ADR per the `/grill` ADR rules, and reference it from Related ADRs.
 
-### 5. Stop at the stage boundary
+### 5. Commit the glossary and ADR changes
+
+- Use the same-session `/grill` handoff or the earlier edits in the conversation to identify this requirement's changes to `CONTEXT.md` and individual ADRs under `docs/adr/`. Include any ADR created by this invocation. On independent invocation, use the conversation to establish which earlier edits belong to this requirement.
+- Compare the staged and unstaged changes on each candidate path with the edits from the conversation. Leave any path with mixed or uncertain changes untouched and report it. Only commit explicitly verified document paths. Exclude the PRD, `.gitignore` setup, and unrelated edits.
+- If any eligible changes remain, use `git add -N -- <new-document-paths>` for eligible untracked documents, then `git commit --only -m "<message>" -- <document-paths>` to make one local commit. This preserves unrelated staged changes. If everything eligible is already committed or there are no eligible changes, skip the commit.
+- Report the commit SHA and paths, or why no commit was made, alongside the local PRD path. If Git fails, report the error and the documents still pending.
+
+### 6. Stop at the stage boundary
 
 Present the spec and STOP. Do not invoke `/to-tickets`, create tickets, or implement any part of the spec. Agreement on test seams, approval of the spec, or an earlier request listing later stages is not authorization to continue.
 
