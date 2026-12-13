@@ -15,7 +15,7 @@ For feature development, invoke each stage explicitly after seeing the previous 
 | `/grill` | Reuses the interview method, updates stable glossary terms together each round and records significant decisions. |
 | `/to-spec` | Writes a local PRD and commits only verified glossary and ADR edits for this requirement. Chooses routine test seams independently. |
 | `/to-tickets` | Proposes a plan, explains necessary splits and writes tickets after approval. A fresh session requires an explicit PRD path. |
-| `/implement [--all]` | Delegates development, reviews and commits each ticket separately. |
+| `/implement` | Delegates eligible tickets in parallel and reviews and commits each separately. |
 | `/code-review` | Optional, manual review of committed changes from a specified reference. |
 
 Invoke `/grill` and then `/to-spec` in the **same unbroken context window**. The spec can also start independently from a conversation with sufficient requirements. Testing questions are reserved for decisions affecting acceptance, coverage gaps, external systems, additional costs or requested user involvement.
@@ -31,9 +31,11 @@ Invoke `/grill` and then `/to-spec` in the **same unbroken context window**. The
 
 Start with one ticket for the whole feature. Group related behaviours that share code and checks, including local preparatory refactors. Split when context, review, dependency or rollback risks warrant it. Allow room for debugging and rework. Recheck whether adjacent tickets can merge before presenting the plan.
 
-Pass a ticket path to `/implement`. A pending ticket becomes eligible once all blockers are resolved. Legacy `ready-for-agent` means pending. The default is one ticket. `--all` runs the same feature sequentially. Explicitly request parallel execution to use separate checkouts for eligible tickets where supported.
+Run `/implement` for the feature in context or pass a feature directory to process all remaining tickets. Pass a ticket path or number to select only that ticket. A pending ticket becomes eligible once all blockers are resolved. Legacy `ready-for-agent` means pending. Eligible tickets run in parallel in separate worktrees. Slots refill in ticket order as dependencies resolve. Execution falls back to one ticket at a time when parallelism or isolation is unavailable.
 
-The primary reuses the full PRD across the batch and protects pre-existing changes. Each ticket gets a fresh development agent that reads the full ticket and PRD, implements and verifies the work, and reports concise evidence. The primary reviews the diff and returns findings to the same agent where possible for up to two rounds. After committing, it records the SHA and marks the ticket resolved. On interruption, verify any existing commit before redoing work. A blocker, failed commit or need for judgement stops the batch.
+The primary reuses the full PRD across the batch and protects pre-existing changes. Each ticket gets a fresh development agent that reads the full ticket and PRD, implements and verifies the work, and reports concise evidence. The primary reviews and integrates one ticket at a time, returning findings to the same agent where possible for up to two rounds. After each commit, it records the SHA, verifies closure and immediately removes the ticket's worktree and temporary branch when safe.
+
+A local failure blocks only that ticket and its dependents. A risk to the whole batch stops execution. Unfinished work is preserved on failure or interruption. On resume, verify existing commits before redoing work. The final report lists completed tickets and SHAs, failures, blockers and any retained worktrees or branches.
 
 Run `/code-review <ref>` separately when needed. Two independent reviewers use the same pinned commits. One checks correctness, regressions and tests, the other checks scope and standards. The primary verifies, merges and prioritizes findings. Missing requirements limit the scope check.
 
