@@ -34,7 +34,7 @@ Reuse a current ADR that already records the settled decision. For decisions wit
 
 ### 4. Write the spec
 
-Use the template below. Keep it at the requirement and behaviour level. Leave ordinary module and interface design to tickets and dev docs; reference ADRs for decisions that meet the ADR threshold. Do NOT include specific file paths or code snippets — they go stale fast. Exception: a snippet that encodes externally observable behaviour more precisely than prose can (state machine, schema, type shape) may be inlined, trimmed to the decision-rich parts.
+Use the template below. Keep it at the requirement and behaviour level. Leave ordinary module and interface design to implementation. Reference ADRs for decisions that meet the ADR threshold. Do NOT include specific file paths or code snippets — they go stale fast. Exception: a snippet that encodes externally observable behaviour more precisely than prose can (state machine, schema, type shape) may be inlined, trimmed to the decision-rich parts.
 
 <spec-template>
 
@@ -74,7 +74,7 @@ References by number to the relevant ADRs identified in step 3, or "None".
 - Write the spec to `.scratch/<feature-slug>/prd.md` and present its path with the spec.
 - PRDs are local, long-term snapshots: never commit or edit them. A later requirement gets a new PRD rather than amending an old one.
 - Do not create a PRD index or supersede declarations. Each PRD records the intent of one requirement; code and tests remain the authority on current behaviour.
-- Keep PRDs when cleaning up tickets and dev docs.
+- Keep PRDs when cleaning up tickets.
 
 ### 6. Commit the glossary and ADR changes
 

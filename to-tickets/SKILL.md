@@ -76,8 +76,8 @@ Apart from the required PRD reference, avoid specific file paths or code snippet
 
 ### 6. Stop at the stage boundary
 
-Present the published tickets and STOP. Do not invoke `/implement` or `/implement-tdd`, even if the user approved the breakdown or originally requested implementation. Approval publishes the tickets; it does not authorize development.
+Present the published tickets and STOP. Do not invoke `/implement`, even if the user approved the breakdown or originally requested implementation. Approval publishes the tickets; it does not authorize development.
 
-You may explain that the user can explicitly invoke `/implement` for one eligible ticket in a fresh context, or use `/implement --all` to implement the feature's tickets sequentially. The TDD variant supports the same `--all` behaviour.
+You may explain that the user can explicitly invoke `/implement` for one eligible ticket in a fresh context, or use `/implement --all` to implement the feature's tickets sequentially.
 
 If you realize you have crossed this boundary, stop immediately, disclose what was produced, and leave it in place. Do not delete it or continue implementation; wait for the user's instruction.
