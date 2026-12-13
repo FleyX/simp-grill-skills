@@ -20,15 +20,15 @@ When the user uses a term that conflicts with `CONTEXT.md`, call it out immediat
 
 ### Cross-reference with code
 
-When the user states how something works, check whether the code agrees. Surface contradictions: "Your code cancels entire Orders, but you just said partial cancellation is possible — which is right?"
+Verify claims about current behaviour against the code when they affect a requirement decision. Surface contradictions: "Your code cancels entire Orders, but you just said partial cancellation is possible — which is right?"
 
 ### Surface ADR conflicts
 
 When a proposed requirement conflicts with an applicable ADR, cite its number and explain the conflict. Ask whether to revise the requirement or reopen the decision. If the user confirms a replacement decision, record it in a new ADR that links to the one it supersedes.
 
-### Update CONTEXT.md inline
+### Update CONTEXT.md by round
 
-When a term is resolved, update `CONTEXT.md` right there — don't batch. It is a **glossary and nothing else**: no implementation details, no spec content, no scratch notes. Use the format in [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md). Create it lazily, at the repo root, when the first term is resolved.
+At each round’s end, batch stable new or revised terms into one update to `CONTEXT.md`. Defer unsettled terms. It is a **glossary and nothing else**: no implementation details, no spec content, no scratch notes. Use the format in [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md). Create it lazily, at the repo root, when the first term is resolved.
 
 ### Record ADRs — only when all three are true
 
@@ -42,10 +42,4 @@ If any of the three is missing, skip the ADR. ADRs are **snapshots**: never edit
 
 Keep glossary and ADR changes uncommitted for `/to-spec`.
 
-When the interview converges and the user confirms shared understanding, present a concise summary and STOP. Do not invoke `/to-spec`, write a spec, create tickets, or implement the requirement. Confirming shared understanding is not authorization to enter another stage, even if the original request listed later stages.
-
-Include the changed document paths, relevant ADR numbers, and a brief description of the interview's edits in the summary. Note any paths with pre-existing changes.
-
-You may suggest `/to-spec` as the next command without running it. The user must explicitly invoke it in a later message. When they do, continue in the **same unbroken context window**. Every invocation persists a local PRD; there is no separate persistence flag.
-
-If you realize you have crossed this boundary, stop immediately, disclose what was produced, and leave it in place. Do not delete it or continue the later stage; wait for the user's instruction.
+Include changed document paths, relevant ADR numbers, a brief account of edits and any pre-existing changes in the confirmation summary. After confirmation, stop. Only a later explicit `/to-spec` request in the **same unbroken context window** authorizes the handoff. If you cross the boundary, stop, disclose and preserve the work.

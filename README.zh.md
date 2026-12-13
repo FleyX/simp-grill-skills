@@ -1,103 +1,79 @@
 # simp-grill
 
-一套精简、注重成本控制的功能开发 skill 流水线,改编自 [mattpocock/skills](https://github.com/mattpocock/skills)。本地优先:不依赖 issue tracker、无需 setup 初始化、所有约定固化在 skill 内。
+[English](./README.md)
 
-## 运行时兼容
+一套本地优先的功能开发技能，改编自 [mattpocock/skills](https://github.com/mattpocock/skills)。需求和工单保存在本地，无需接入工单系统。
 
-本流水线支持 Kimi Code、OpenCode 和 Codex CLI。请按运行时配置 `implement` 的子代理调用。
+## 选择工作方式
 
-| 运行时 | 调用方式 | 目标 | 配置方式 |
-|---|---|---|---|
-| Kimi Code | `Agent` | `subagent_type="coder"` | 执行 `/secondary_model` |
-| OpenCode | `Task` | `subagent_type="secondary"` | 配置 `secondary` agent |
-| Codex CLI | 原生子代理调用 | 显式指定次级模型的全新代理 | 配置 `agents.default_subagent_model` |
+通用访谈使用 `/grilling`。它按轮次集中澄清影响结果的选择，给出建议，形成共识后请你确认并停止。共识只保留在对话中。小任务可以在看到摘要后明确要求直接执行。
 
-Kimi Code:
+开发功能时，看到当前阶段产物后再明确调用下一阶段。确认结果、回复“继续”或提前列出后续步骤均不构成跨阶段授权。越界后立即停止，说明情况并保留现场。输入充分时可以直接进入后续阶段，缺少信息时只询问缺失内容。
 
-```text
-Agent(subagent_type="coder")
-```
+| 技能 | 产出 |
+|---|---|
+| `/grill` | 复用通用访谈方法，每轮集中更新已确定的术语，记录关键决策。 |
+| `/to-spec` | 保存本地 PRD，仅提交可明确归属当前需求的术语表和 ADR 修改。常规测试策略由 Agent 自主决定。 |
+| `/to-tickets` | 提出工单方案，说明必要的拆分理由，确认后写入工单。新会话需要明确提供 PRD 路径。 |
+| `/implement [--all]` | 分派开发，主 Agent 逐张工单审查并单独提交。 |
+| `/code-review` | 可选，手动审查从指定基准开始的已提交变更。 |
 
-省略 `model` 参数,走宿主的 secondary model 默认配置。
+从 `/grill` 进入 `/to-spec` 时，需要在**同一个不中断的上下文窗口**中分别调用。对话中已经有足够需求信息时，也可以单独运行 `/to-spec`。只有测试选择影响验收、存在重要验证缺口、需要真实外部系统或额外成本，或用户明确要求参与时，才询问测试策略。
 
-OpenCode:
+## 本地文档
 
-```text
-Task(subagent_type="secondary")
-```
+- `CONTEXT.md` 是纳入版本控制的术语表。`docs/adr/` 仅记录难以逆转、缺少上下文会令人费解且存在真实取舍的决策。决策变化时新建 ADR 替代旧记录。混有其他修改或无法确认归属的文档暂不提交。
+- `.scratch/.gitignore` 内容为 `*`，在创建或迁移工作目录时初始化，保留已有自定义规则。已被 Git 跟踪的文件需要单独处理。正常复用时无需反复检查根目录忽略规则。
+- `.scratch/<feature>/prd.md` 保存不可修改的需求意图快照。新需求使用新目录，重名时另选目录名。当前行为以代码和测试为准。
+- `.scratch/<feature>/issues/NN-slug.md` 保存单张临时工单及其 PRD 引用。重复运行时保护原有计划和完成记录。清理工单时保留 PRD。两类产物都不提交。
 
-在 OpenCode 中,`secondary` 是 agent 名称,不是模型 ID。需要在 agent 配置中指定模型。全局配置放在
-`~/.config/opencode/agents/secondary.md`,项目级配置放在
-`.opencode/agents/secondary.md`:
+## 工单粒度与执行
 
-```markdown
----
-description: Implements tickets from their requirements and runs the relevant checks.
-mode: subagent
-model: opencode-go/deepseek-v4-flash
----
+优先尝试用一张工单完成整个功能。共享代码和验证环境的行为尽量合并，包含局部前置重构。上下文容量、审查难度、实际依赖或回滚风险需要时再拆分。预留排错和返工空间，展示计划前复查相邻工单能否合并。
 
-Read the assigned ticket, its referenced PRD, and the project rules.
-Choose the implementation approach, make the changes, and report verification.
-```
+向 `/implement` 提供工单路径。`pending` 工单在全部依赖 `resolved` 后可执行。旧状态 `ready-for-agent` 按 `pending` 处理。默认只执行一张，`--all` 默认串行执行同一功能下的所有剩余工单。明确要求并行时，在宿主支持的情况下使用独立工作区执行符合条件的工单。
 
-## Codex CLI
+主 Agent 在批次内复用完整 PRD，保护工作区已有改动。每张工单使用全新子 Agent，完整阅读工单和 PRD，自主开发、验证并简短汇报。主 Agent 审查变更，尽量交回同一个子 Agent 返工，最多两轮。提交后记录 SHA，将工单标记为 `resolved`。中断恢复时先核实已有提交，避免重复开发。遇到阻塞、提交失败或需要用户判断的问题时停止批次。
 
-使用提供原生子代理工具、支持单独选择子代理模型的 Codex CLI 版本。在 `~/.codex/config.toml` 或已信任项目的 `.codex/config.toml` 中配置：
+按需单独调用 `/code-review <ref>`。两个独立审查 Agent 使用相同的固定提交，一个检查正确性、回归和测试，另一个检查需求范围和项目规范。主 Agent 核实、去重并按影响排序。缺少需求来源时说明覆盖限制。
+
+## 一次性配置原生子 Agent
+
+在宿主中指定开发角色或子模型默认值。替换示例占位符，选择模型支持的思考强度。用户明确指定的设置优先。技能检查可见配置，无法直接读取时信任宿主配置，发现明确冲突或无法分派时停止并说明。开发不会静默切换为主 Agent 执行。审查使用只读角色。
+
+### [Codex CLI](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+
+将以下默认值合并到 `~/.codex/config.toml` 或可信项目的 `.codex/config.toml`，注意自定义角色可能覆盖默认设置。
 
 ```toml
 [agents]
-enabled = true
-default_subagent_model = "<available-secondary-model-id>"
+default_subagent_model = "<model-id>"
+default_subagent_reasoning_effort = "high"
 ```
 
-将占位符替换为当前账号或 provider 可用的模型；不限定具体模型。也可以在请求中明确指定次级模型，优先于默认配置。仅配置主模型 `model` 不满足要求。调用时避免自定义 agent 配置覆盖所选模型。参见[官方子代理文档](https://learn.chatgpt.com/docs/agent-configuration/subagents)。
+### [Kimi Code](https://moonshotai.github.io/kimi-code/en/configuration/config-files)
 
-使用 `$implement` 并提供工单路径。添加 `--all` 可完成该功能下的全部工单。默认串行开发，用户明确要求并行时，依赖已解决的工单可以并行开发。skill 确定子模型后，为每个工单显式指定该模型并启动全新子代理。
+在 CLI 配置中引用已配置的模型别名并指定思考强度。需要固定模型时只配置一个默认模型。
 
-缺少模型配置、原生子代理工具不可用或所选模型无法调用时，skill 停止并说明原因。不降级为主模型实现，不启动嵌套 CLI 会话，也不自动修改本机配置。
-
-## 独立访谈
-
-使用 `/grilling` 对任意领域的需求进行纯访谈。它只在对话中维护共识,不创建项目文档,并在用户确认摘要后停止。用户随后明确要求按讨论结果工作时,agent 可直接执行,无需进入开发流水线。
-
-## 流水线
-
-```
-/grill                访谈开发需求;维护 CONTEXT.md 术语表 + ADR
-/to-spec              将对话综合为 spec
-                       (始终在 .scratch/ 下落盘快照 PRD)
-/to-tickets           将 PRD 拆分为 tracer-bullet tickets,存放于 .scratch/
-/implement [--all]     子模型按需求开发 → 主模型验收并关票
-                       (--all 完成 feature 的全部 tickets，默认串行)
-/code-review          独立的双轴审查,仅手动调用
+```toml
+[secondary_model]
+default_model = "<model-alias>"
+default_effort = "high"
 ```
 
-`grill` 复用 `grilling` 的访谈方法,但项目文档和阶段闸门仍由 `grill` 负责。`grill` → `to-spec` 要由用户在**同一个不中断的上下文窗口**内分别手动调用——spec 建立在访谈的思考之上。`to-tickets` 需单独手动调用,可以在同一窗口,也可以在新会话中显式传入 PRD 路径。各 skill 不会自动串联。每次实现调用都在全新上下文中运行，默认只完成一个 ticket。使用 `--all` 时完成 feature 的全部 tickets 后停止。
+### [OpenCode](https://opencode.ai/docs/agents/)
 
-## 文档地图
+在 `.opencode/agents/secondary.md` 或 `~/.config/opencode/agents/secondary.md` 定义开发角色，选择供应商支持的模型变体。存在多个开发角色时，在请求中明确指定角色名。
 
-| 文档 | 位置 | 入库 | 性质 | 产出者 |
-|---|---|---|---|---|
-| 术语表 | `CONTEXT.md` | 是 | 活文档(仅术语) | grill |
-| ADR | `docs/adr/` | 是 | 快照——只 supersede,从不修改 | grill / to-spec |
-| PRD | `.scratch/<feature>/prd.md` | **否**(gitignore) | 本地长期快照——从不修改 | to-spec |
-| tickets | `.scratch/<feature>/issues/` | **否**(gitignore) | 临时;每个 ticket 引用其 PRD | to-tickets |
+```markdown
+---
+description: Implements assigned tickets and verifies the changes.
+mode: subagent
+model: "<provider>/<model>#high"
+---
 
-## 核心规则
-
-- **每次生成 spec 都会落盘。** `/to-spec` 始终写入本地 PRD,不再有 `--docs` 选项,也不需要判断大改小改。
-- **`/to-spec` 会提交术语表和 ADR 变更。** 本地提交仅包含能与其他改动区分开的、属于当前需求的 `CONTEXT.md` 和 ADR 变更，也包括撰写 spec 时新建的 ADR。
-- **所有阶段都设闸门。** 每个 skill 完成自身职责后停止,可以提示下一步命令,但不得调用下一阶段。确认当前产物、回复“继续”或在最初请求中列出完整流程,都不构成跨阶段授权;用户必须在看到当前产物后明确调用下一个 skill。
-- **批量实现必须显式授权。** `--all` 授权 `implement` 按依赖顺序完成同一功能下的全部工单，每个工单使用全新子代理并单独提交。遇到无法解决的阻塞、提交失败或需要用户判断的问题时，停止批量实现。
-- **允许独立入口。** 输入充分时可直接调用后续 skill;在新会话独立调用 `to-tickets` 时必须显式传入 PRD 路径。输入不足时停止并说明缺什么,不自动补跑前序阶段。
-- **PRD 在本地长期保留。** 只用于本机追溯,不通过 git 共享;清理 `.scratch/` 时仍要保留 PRD。
-- **越界后立即停止。** 说明已经产生了什么并保留现场,不自动删除或继续后续工作,等待用户指示。
-- **ADR 三条标准缺一不可**:难以逆转、没有上下文会令人费解、存在真实的取舍。否则不记。
-- **PRD 是历史快照。** 一旦写入就不再修改,不再维护 PRD 索引或 supersede 机制。代码和测试说明当前行为;PRD 记录各个需求当时的意图。
-- **工单是临时产物。** 工单只保存在本地，并将 PRD 路径传递给实现阶段。清理已完成的工单时应保留 PRD。
-- **两层审查。** `implement` 做轻量的逐 ticket 审查(diff 对验收标准、PRD 一致性);`code-review` 是重型双轴审查——认为值得时手动调用,通常在 feature 收尾。
-- **子模型按需求自主开发。** 子模型阅读工单、PRD 和项目规则，自行选择方案并验证改动。主模型派发和验收，把发现的问题交回子模型，最多返工两轮。验收通过后，主模型提交并关票。
+Read the ticket, full PRD and applicable project rules. Implement and verify the scope. Leave commits and ticket status to the primary.
+```
 
 ## 安装
 

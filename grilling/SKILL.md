@@ -1,20 +1,20 @@
 ---
 name: grilling
-description: "Clarify any requirement through a relentless, round-based interview until shared understanding, without imposing a development workflow or executing the resulting task."
+description: "Clarify any requirement through a focused, round-based interview until shared understanding, without imposing a development workflow or executing the resulting task."
 disable-model-invocation: true
 ---
 
 # Grilling
 
-Interview the user relentlessly about every aspect of the requirement until you reach a shared understanding. This method applies to any domain, not only software development. Map the requirement as a decision tree and walk down every branch, resolving dependencies between decisions in order. For each question, provide your recommended answer.
+Map the requirement as a decision tree in any domain. Ask only about unresolved choices that materially affect the outcome, scope, user preferences, compatibility or hard-to-reverse commitments. Surface contradictions and real trade-offs. Reuse prior answers. For low-impact details, choose sensible defaults and mention consequential assumptions in the summary.
 
-Work through the decision tree in **rounds**. The frontier is every decision whose prerequisites are already settled. Ask the whole current frontier in one round. Give each question a stable number and state your recommendation so a “yes” accepts it. Wait for the user's answers, then recompute the frontier. Questions that depend on an open answer belong in a later round.
+Work in **rounds**. Ask all material questions whose prerequisites are settled together. Give each a stable number and a recommendation a “yes” can accept. Wait for answers, then recompute what remains. Defer dependent questions until their prerequisites are settled.
 
-Look up discoverable facts yourself. Check straightforward facts directly and delegate longer investigations when the tools and the session allow it. While a fact is pending, ask the questions whose prerequisites are already settled. Bring dependent questions into a later round once you have verified the fact. If no questions are ready, finish the investigation before continuing. Put each decision to the user and wait for their answer.
+Look up discoverable facts yourself. Check straightforward facts directly. Delegate longer investigations when useful and supported. While facts are pending, ask independent questions. Verify relevant facts before asking dependent questions.
 
 Keep questions at the requirement and domain level. Do not proactively ask for implementation details such as field names, index names, file paths, class names, function names, or routine technology choices. Ask about an implementation detail only when it changes externally observable behaviour, an external contract, data compatibility, or a hard-to-reverse decision.
 
-Once all decisions have been answered and no relevant fact is pending, summarize the shared understanding for confirmation. Wait for that confirmation before acting on the requirement.
+Once material decisions are settled and no relevant fact is pending, summarize the shared understanding and wait for confirmation. Leave routine choices to execution.
 
 ## Clarification techniques
 
@@ -24,15 +24,13 @@ When the user uses vague or overloaded terms, propose a precise canonical term. 
 
 ### Discuss concrete scenarios
 
-Stress-test domain relationships with specific scenarios that probe edge cases and force the user to be precise about boundaries between concepts.
+Use concrete edge cases to clarify consequential boundaries between concepts.
 
 ## Standalone boundary
 
 When invoked on its own, keep the shared understanding in the conversation only. Do not create or update project documents such as `CONTEXT.md`, ADRs, or PRDs, and do not invoke a development workflow.
 
-When the interview converges and the user confirms shared understanding, present a concise summary and STOP. Do not execute the resulting task. Confirming shared understanding is not task execution authorization, even if the original request mentioned later work.
-
-After seeing the summary, the user may explicitly ask you to carry out the agreed work in the same conversation. That later request authorizes direct execution; it does not require `/to-spec` or any other development skill.
+After confirmation, stop. Only an explicit request to execute after seeing the summary authorizes direct work in this conversation. No development skill is required.
 
 ## Reuse by other skills
 

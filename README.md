@@ -2,105 +2,78 @@
 
 [中文文档](./README.zh.md)
 
-A minimal, cost-conscious skill pipeline for feature development, adapted from [mattpocock/skills](https://github.com/mattpocock/skills). Local-first: no issue tracker, no setup step, all conventions hardcoded.
+Local-first skills for feature development, adapted from [mattpocock/skills](https://github.com/mattpocock/skills). Requirements and tickets stay local. No issue tracker is required.
 
-## Runtime Compatibility
+## Choosing a workflow
 
-The pipeline supports Kimi Code, OpenCode, and Codex CLI. Configure secondary-agent dispatch for `implement` according to your runtime.
+Use `/grilling` for a standalone interview in any domain. It groups questions about material choices, suggests answers and asks for confirmation. It keeps the agreement in the conversation and stops. For small tasks, explicitly request execution after seeing the summary to proceed directly.
 
-| Runtime | Dispatch | Target | Configuration |
-|---|---|---|---|
-| Kimi Code | `Agent` | `subagent_type="coder"` | Run `/secondary_model` |
-| OpenCode | `Task` | `subagent_type="secondary"` | Configure the `secondary` agent |
-| Codex CLI | Native subagent spawn | Fresh agent with an explicit secondary model | Configure `agents.default_subagent_model` |
+For feature development, invoke each stage explicitly after seeing the previous result. Approving a result, saying “continue” or listing later stages in advance does not authorize a transition. On a boundary violation, stop, disclose and preserve the work. You can start at a later stage with sufficient input. Missing information prompts a request for that input.
 
-Kimi Code:
+| Skill | Result |
+|---|---|
+| `/grill` | Reuses the interview method, updates stable glossary terms together each round and records significant decisions. |
+| `/to-spec` | Writes a local PRD and commits only verified glossary and ADR edits for this requirement. Chooses routine test seams independently. |
+| `/to-tickets` | Proposes a plan, explains necessary splits and writes tickets after approval. A fresh session requires an explicit PRD path. |
+| `/implement [--all]` | Delegates development, reviews and commits each ticket separately. |
+| `/code-review` | Optional, manual review of committed changes from a specified reference. |
 
-```text
-Agent(subagent_type="coder")
-```
+Invoke `/grill` and then `/to-spec` in the **same unbroken context window**. The spec can also start independently from a conversation with sufficient requirements. Testing questions are reserved for decisions affecting acceptance, coverage gaps, external systems, additional costs or requested user involvement.
 
-Omit the `model` parameter so the host's secondary-model default applies.
+## Local records
 
-OpenCode:
+- `CONTEXT.md` is the versioned project glossary. ADRs under `docs/adr/` record decisions only when hard to reverse, surprising without context and based on real trade-offs. Supersede decisions with new ADRs. Leave mixed or uncertain document edits uncommitted.
+- `.scratch/.gitignore` contains `*`. Initialize it during workspace creation or migration, preserving custom rules. Existing tracked files require separate attention. Routine work reuses the local setup without checking the root ignore file.
+- `.scratch/<feature>/prd.md` is an immutable snapshot of intent. Use a new feature directory for a new requirement, even when names collide. Code and tests describe current behaviour.
+- `.scratch/<feature>/issues/NN-slug.md` holds one temporary ticket and its PRD reference. Preserve existing plans and completion records on reruns. Keep PRDs when cleaning up tickets. Never commit either artifact.
 
-```text
-Task(subagent_type="secondary")
-```
+## Ticket size and execution
 
-In OpenCode, `secondary` is the agent name, not a model ID. Its model must be
-configured in an agent definition. Create
-`~/.config/opencode/agents/secondary.md` for a global agent, or
-`.opencode/agents/secondary.md` for a project-specific agent:
+Start with one ticket for the whole feature. Group related behaviours that share code and checks, including local preparatory refactors. Split when context, review, dependency or rollback risks warrant it. Allow room for debugging and rework. Recheck whether adjacent tickets can merge before presenting the plan.
 
-```markdown
----
-description: Implements tickets from their requirements and runs the relevant checks.
-mode: subagent
-model: opencode-go/deepseek-v4-flash
----
+Pass a ticket path to `/implement`. A pending ticket becomes eligible once all blockers are resolved. Legacy `ready-for-agent` means pending. The default is one ticket. `--all` runs the same feature sequentially. Explicitly request parallel execution to use separate checkouts for eligible tickets where supported.
 
-Read the assigned ticket, its referenced PRD, and the project rules.
-Choose the implementation approach, make the changes, and report verification.
-```
+The primary reuses the full PRD across the batch and protects pre-existing changes. Each ticket gets a fresh development agent that reads the full ticket and PRD, implements and verifies the work, and reports concise evidence. The primary reviews the diff and returns findings to the same agent where possible for up to two rounds. After committing, it records the SHA and marks the ticket resolved. On interruption, verify any existing commit before redoing work. A blocker, failed commit or need for judgement stops the batch.
 
-## Codex CLI
+Run `/code-review <ref>` separately when needed. Two independent reviewers use the same pinned commits. One checks correctness, regressions and tests, the other checks scope and standards. The primary verifies, merges and prioritizes findings. Missing requirements limit the scope check.
 
-Use a Codex CLI version that exposes native subagent tools and supports a separately selected subagent model. In `~/.codex/config.toml`, or a trusted project's `.codex/config.toml`, configure:
+## Configure native subagents once
+
+Set a development role or secondary defaults in your host. Replace placeholders and choose a supported effort level. Explicit user choices take priority. The skills check visible settings, trust opaque host settings and report known conflicts or unavailable dispatch. Development never silently falls back to the primary. Use read-only roles for review.
+
+### [Codex CLI](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+
+Merge the following defaults into `~/.codex/config.toml` or a trusted project's `.codex/config.toml`. Check custom roles for overrides.
 
 ```toml
 [agents]
-enabled = true
-default_subagent_model = "<available-secondary-model-id>"
+default_subagent_model = "<model-id>"
+default_subagent_reasoning_effort = "high"
 ```
 
-Replace the placeholder with a model your account/provider supports; no particular model is required. You may instead explicitly name the secondary model in your request; it takes precedence over the default. The primary `model` setting alone is insufficient. Avoid custom agent model overrides for these dispatches. See the [official subagent documentation](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+### [Kimi Code](https://moonshotai.github.io/kimi-code/en/configuration/config-files)
 
-Invoke `$implement` with a ticket path. Add `--all` to work through that feature. Development is sequential by default. With `--all`, you can explicitly request parallel development for tickets whose blockers are resolved. The skill resolves the secondary model and explicitly selects it when starting a fresh agent for each ticket.
+Use a configured model alias and bind effort in the CLI configuration. A single default keeps the choice fixed.
 
-If the model configuration is missing, native subagent tools are unavailable, or the selected model cannot be dispatched, the skill stops with an explanation. It does not fall back to primary-only implementation or nested CLI sessions, and does not edit your local configuration.
-
-## Standalone interviewing
-
-Use `/grilling` for a pure interview in any domain. It keeps the shared understanding in the conversation, creates no project documents, and stops after the confirmed summary. A later, explicit request to carry out the agreed work authorizes direct execution without entering the development pipeline.
-
-## The pipeline
-
-```
-/grill                interview a development requirement; maintain CONTEXT.md + ADRs
-/to-spec              synthesise the conversation into a spec
-                       (always persists a snapshot PRD under .scratch/)
-/to-tickets           split the PRD into tracer-bullet tickets under .scratch/
-/implement [--all]     per ticket: secondary develops from requirements → primary reviews and closes
-                       (--all implements the feature's tickets, sequentially by default)
-/code-review          standalone two-axis review, invoked manually only
+```toml
+[secondary_model]
+default_model = "<model-alias>"
+default_effort = "high"
 ```
 
-`grill` reuses the interview method from `grilling`, while retaining ownership of project documents and stage gates. Invoke `grill` → `to-spec` manually in **one unbroken context window** — the spec builds on the interview. Invoke `to-tickets` separately in the same window or in a fresh one with an explicit PRD path. No skill invokes the next automatically. Each implementation invocation runs in a fresh context. By default it implements one ticket. With `--all`, it implements the feature's tickets, then stops.
+### [OpenCode](https://opencode.ai/docs/agents/)
 
-## Document map
+Define a named development agent in `.opencode/agents/secondary.md` or `~/.config/opencode/agents/secondary.md`. Select a provider-supported model variant. Name the role in your request if several development agents are available.
 
-| Document | Location | Committed | Nature | Written by |
-|---|---|---|---|---|
-| Glossary | `CONTEXT.md` | yes | living (terms only) | grill |
-| ADRs | `docs/adr/` | yes | snapshots — supersede, never edit | grill / to-spec |
-| PRDs | `.scratch/<feature>/prd.md` | **no** (gitignored) | local, long-term snapshots — never edit | to-spec |
-| Tickets | `.scratch/<feature>/issues/` | **no** (gitignored) | ephemeral; each references its PRD | to-tickets |
+```markdown
+---
+description: Implements assigned tickets and verifies the changes.
+mode: subagent
+model: "<provider>/<model>#high"
+---
 
-## Rules worth knowing
-
-- **Every spec is persisted.** `/to-spec` always writes a local PRD; there is no `--docs` option or big-vs-small persistence decision.
-- **`/to-spec` commits glossary and ADR changes.** The local commit includes the current requirement's `CONTEXT.md` and ADR changes that can be isolated from other edits. It also includes any ADR created while writing the spec.
-- **Every stage has a gate.** Each skill completes its own work and stops. It may suggest the next command but must not invoke it. Approving the current output, saying “continue”, or listing the full pipeline in the original request does not authorize another stage; after seeing the current output, the user must explicitly invoke the next skill.
-- **Batch implementation is explicit.** `--all` authorizes `implement` to finish one feature's tickets in dependency order, with a fresh secondary and a separate commit per ticket. An unresolved blocker, commit failure, or question for the user stops the batch.
-- **Independent entry is allowed.** Invoke a later skill directly when its input is sufficient. A fresh-context `to-tickets` invocation needs an explicit PRD path. If input is missing, stop and report what is needed instead of automatically running earlier stages.
-- **PRDs are local and long-term.** They support traceability on this machine but are not shared through git. Keep them when cleaning up `.scratch/`.
-- **Boundary violations stop immediately.** Disclose what was produced and leave it in place; do not delete it or continue later work. Wait for the user's instruction.
-- **ADRs need all three**: hard to reverse, surprising without context, a real trade-off. Otherwise skip.
-- **PRDs are historical snapshots.** Once written, a PRD is never edited. There is no PRD index or supersede mechanism. Code and tests describe current behaviour; PRDs record the intent of individual requirements.
-- **Tickets are scaffolding.** They are never committed and carry the PRD path into implementation. Keep the PRD when cleaning up completed tickets.
-- **Two levels of review.** `implement` does a lightweight per-ticket review (diff vs acceptance criteria, PRD fidelity). `code-review` is the heavy two-axis review — run it manually when it's worth the cost, typically at feature end.
-- **The secondary develops from requirements.** It reads the ticket, PRD, and project rules, chooses the approach, and verifies the changes. The primary dispatches the ticket, reviews the result, and returns findings to the secondary for up to two rounds of rework. After approval, the primary commits and closes the ticket.
+Read the ticket, full PRD and applicable project rules. Implement and verify the scope. Leave commits and ticket status to the primary.
+```
 
 ## Installation
 
