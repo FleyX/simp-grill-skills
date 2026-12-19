@@ -43,6 +43,10 @@
 
 在宿主中指定开发角色或子模型默认值。替换示例占位符，选择模型支持的思考强度。用户明确指定的设置优先。技能检查可见配置，无法直接读取时信任宿主配置，发现明确冲突或无法分派时停止并说明。开发不会静默切换为主 Agent 执行。审查使用只读角色。
 
+`/implement` 每批次确定一次模型。用户明确指定的思考强度在开发和返工期间保持不变。宿主无法满足该要求时，停止整个批次并说明原因。
+
+用户未指定思考强度时，主 Agent 在分派每张工单前按难度覆盖宿主默认值。简单工单用 `low`，常规用 `medium`，复杂用 `high`，极难用 `xhigh`。难度不确定时偏向较高档位。模型不支持目标档位时，优先选高一档的可用强度，没有更高档位时选可用的最高档。返工时可根据问题的复杂度提高自动选择的强度。宿主不支持按工单设置或无法确定可用档位时，沿用宿主默认值并说明原因。
+
 ### [Codex CLI](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 
 将以下默认值合并到 `~/.codex/config.toml` 或可信项目的 `.codex/config.toml`，注意自定义角色可能覆盖默认设置。
@@ -55,7 +59,7 @@ default_subagent_reasoning_effort = "high"
 
 ### [Kimi Code](https://moonshotai.github.io/kimi-code/en/configuration/config-files)
 
-在 CLI 配置中引用已配置的模型别名并指定思考强度。需要固定模型时只配置一个默认模型。
+在 CLI 配置中引用已配置的模型别名并设置默认思考强度。需要固定模型时只配置一个默认模型。
 
 ```toml
 [secondary_model]

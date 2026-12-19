@@ -43,6 +43,10 @@ Run `/code-review <ref>` separately when needed. Two independent reviewers use t
 
 Set a development role or secondary defaults in your host. Replace placeholders and choose a supported effort level. Explicit user choices take priority. The skills check visible settings, trust opaque host settings and report known conflicts or unavailable dispatch. Development never silently falls back to the primary. Use read-only roles for review.
 
+`/implement` selects the model once per batch. An explicit reasoning effort stays fixed through rework. If the host cannot honor it, the batch stops with an explanation.
+
+Otherwise, the primary overrides the host default for each ticket based on difficulty. Simple changes use `low`, routine work `medium`, complex work `high` and exceptionally difficult work `xhigh`. When uncertain, it favors the higher level. If a level is unavailable, it selects the next higher supported level or the highest available. It may raise automatic effort during rework. If per-ticket control is unavailable or supported levels are unknown, it keeps the host default and explains why.
+
 ### [Codex CLI](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 
 Merge the following defaults into `~/.codex/config.toml` or a trusted project's `.codex/config.toml`. Check custom roles for overrides.
@@ -55,7 +59,7 @@ default_subagent_reasoning_effort = "high"
 
 ### [Kimi Code](https://moonshotai.github.io/kimi-code/en/configuration/config-files)
 
-Use a configured model alias and bind effort in the CLI configuration. A single default keeps the choice fixed.
+Use a configured model alias and set the default reasoning effort in the CLI configuration. Configure a single default model to keep the model fixed.
 
 ```toml
 [secondary_model]
