@@ -17,20 +17,17 @@ The primary schedules tickets, reviews changes, integrates commits, closes ticke
 
 ## 2. Schedule and dispatch
 
-Resolve the host's native development agent and model once per batch. Honor explicit user choices, otherwise use the configured development role or secondary defaults. Check visible effective settings and trust preconfigured host settings when opaque. Stop the batch on known configuration gaps, conflicting settings or unavailable delegation. Keep the selected model fixed. Never edit configuration, launch a nested CLI or take over development.
+Resolve the host's native development agent and model once per batch. Honor explicit agent and model choices, otherwise use the configured development role or secondary defaults. Check visible effective settings and trust preconfigured host settings when opaque. Stop the batch if delegation is unavailable or the agent or model configuration is missing or conflicting. Keep the selected model fixed. Never edit configuration, launch a nested CLI or take over development.
 
-Before dispatching each ticket, the primary selects reasoning effort independently. Honor any effort the user explicitly requested for that ticket or batch throughout development and rework. If the host cannot honor it, stop the batch and explain.
+Resolve reasoning effort once per ticket before dispatch. Use the user's override for this run (ticket-specific before batch-wide). If there is no override, use the ticket's `**Reasoning effort:**` field. Apply the target through the host's per-dispatch control where available.
 
-Otherwise, assess the ticket and its acceptance criteria against the PRD and current code. Prefer the higher level when uncertain.
+If the target is missing or unsupported, try these fallbacks in order. An unsupported override skips the ticket's recorded level.
 
-| Difficulty | Target effort | Typical work |
-|---|---|---|
-| Simple | `low` | Copy edits, straightforward configuration, mechanical changes |
-| Routine | `medium` | Well-defined features and ordinary bug fixes |
-| Complex | `high` | Cross-module changes or intricate business rules |
-| Exceptional | `xhigh` | Architectural changes, concurrent state consistency or hard-to-diagnose failures |
+1. Use the configured default effort for the secondary.
+2. Match the primary's current effort if the secondary supports it.
+3. Omit the effort setting and let the host decide.
 
-Set automatic effort through the host's per-dispatch control, overriding the configured default. If the target level is unsupported, use the next higher supported level or the highest available if none is higher. If the host cannot set effort per ticket or supported levels are unknown, keep the host default and explain the fallback.
+Explain any fallback, report the effective level or host default and continue. Never reassess difficulty or change the ticket's recorded effort.
 
 Fill available slots in ticket order up to the host and user concurrency limits. Refill as slots open and dependencies resolve, without waiting for a whole wave. When no work can start, wait for active tickets. Once none remain active or eligible, report any remaining blockers, including missing dependencies and cycles.
 
@@ -49,7 +46,7 @@ Launch a **fresh, isolated context per ticket** without inherited conversation. 
 
 The primary handles one ticket at a time while independent development continues. Keep the secondary available through review and closure where supported. Inspect the full ticket diff against its baseline, including new files. Check each criterion, scope, regressions and tests. Rerun checks when evidence is insufficient.
 
-Return concrete findings, including small issues, to the same secondary for fixes and verification. If resumption is unavailable, start a fresh replacement with the original instructions, current work and findings. Carry forward the ticket's effort. For automatic selections only, raise it when the findings warrant deeper reasoning and the host supports the change. Allow at most two rework rounds per ticket. Fail the ticket if findings remain.
+Return concrete findings, including small issues, to the same secondary for fixes and verification. If resumption is unavailable, start a fresh replacement with the original instructions, current work and findings. Keep the resolved effort unchanged for all rework and replacement agents. Allow at most two rework rounds per ticket. Fail the ticket if findings remain.
 
 Reconcile approved changes with the latest target commit in the assigned worktree before integration. Return conflicts to the secondary for resolution there. Recheck the final diff and rerun checks affected by integration. Commit only verified ticket edits, excluding unrelated staged changes and local artifacts. Never stage or commit whole mixed files. For a separate worktree, fast-forward the target branch to the reviewed commit from the original checkout. If the target moved, reconcile and verify again. Verify the commit landed on the target branch. Preserve the work if isolation or conflict resolution is uncertain.
 

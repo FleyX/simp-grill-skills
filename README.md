@@ -31,6 +31,8 @@ Invoke `/grill` and then `/to-spec` in the **same unbroken context window**. The
 
 Start with one ticket for the whole feature. Group related behaviours that share code and checks, including local preparatory refactors. Split when context, review, dependency or rollback risks warrant it. Allow room for debugging and rework. Recheck whether adjacent tickets can merge before presenting the plan.
 
+`/to-tickets` recommends a reasoning effort for each ticket and briefly explains why. Simple changes use `low`, routine work `medium`, complex work `high` and exceptionally difficult work `xhigh`. When uncertain, it favors the higher level. You can adjust individual tickets when approving the plan, for example, “Set 03 to `high` and approve the rest.” Each ticket records its approved level under **Reasoning effort**.
+
 Run `/implement` for the feature in context or pass a feature directory to process all remaining tickets. Pass a ticket path or number to select only that ticket. A pending ticket becomes eligible once all blockers are resolved. Legacy `ready-for-agent` means pending. Eligible tickets run in parallel in separate worktrees. Slots refill in ticket order as dependencies resolve. Execution falls back to one ticket at a time when parallelism or isolation is unavailable.
 
 The primary reuses the full PRD across the batch and protects pre-existing changes. Each ticket gets a fresh development agent that reads the full ticket and PRD, implements and verifies the work, and reports concise evidence. The primary reviews and integrates one ticket at a time, returning findings to the same agent where possible for up to two rounds. After each commit, it records the SHA, verifies closure and immediately removes the ticket's worktree and temporary branch when safe.
@@ -43,9 +45,9 @@ Run `/code-review <ref>` separately when needed. Two independent reviewers use t
 
 Set a development role or secondary defaults in your host. Replace placeholders and choose a supported effort level. Explicit user choices take priority. The skills check visible settings, trust opaque host settings and report known conflicts or unavailable dispatch. Development never silently falls back to the primary. Use read-only roles for review.
 
-`/implement` selects the model once per batch. An explicit reasoning effort stays fixed through rework. If the host cannot honor it, the batch stops with an explanation.
+`/implement` selects the model once per batch and reads each ticket's approved effort. You can override it for this run without editing the ticket. A ticket-specific override takes precedence over a batch override. The resolved effort stays fixed through development, rework and agent replacement.
 
-Otherwise, the primary overrides the host default for each ticket based on difficulty. Simple changes use `low`, routine work `medium`, complex work `high` and exceptionally difficult work `xhigh`. When uncertain, it favors the higher level. If a level is unavailable, it selects the next higher supported level or the highest available. It may raise automatic effort during rework. If per-ticket control is unavailable or supported levels are unknown, it keeps the host default and explains why.
+If the target is unsupported or neither an override nor a recorded level exists, `/implement` tries the secondary's configured default, then the primary's current effort, then leaves the setting to the host. An unsupported override skips the recorded level. The agent explains the fallback and continues.
 
 ### [Codex CLI](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 

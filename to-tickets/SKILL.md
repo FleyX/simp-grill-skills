@@ -26,7 +26,18 @@ For example, keep list, search, pagination and routine edits together when they 
 
 ## 3. Get approval
 
-Show a numbered plan with each title, delivered behaviour and blockers. For multiple tickets, briefly explain why the splits are needed. Invite adjustments and wait for approval before writing.
+Recommend reasoning effort for each ticket based on its scope and acceptance criteria, the PRD and the code. Prefer the higher level when uncertain. Leave model compatibility to `/implement`.
+
+| Difficulty | Recommended effort | Typical work |
+|---|---|---|
+| Simple | `low` | Copy edits, straightforward configuration, mechanical changes |
+| Routine | `medium` | Well-defined features and ordinary bug fixes |
+| Complex | `high` | Cross-module changes or intricate business rules |
+| Exceptional | `xhigh` | Architectural changes, concurrent state consistency or hard-to-diagnose failures |
+
+Show a numbered plan with each title, delivered behaviour, blockers, recommended effort and a brief reason for that level. Explain any splits. On revision, preserve previously approved levels for unchanged tickets.
+
+Invite the user to adjust individual levels by ticket number along with any plan changes. Wait for approval before writing. Record the final approved level in each ticket, keeping the rationale in the plan.
 
 ## 4. Publish locally
 
@@ -43,6 +54,8 @@ Write one local file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.m
 **What to build:** <user-visible outcome and scope>
 
 **Blocked by:** <ticket numbers or None>
+
+**Reasoning effort:** <low | medium | high | xhigh>
 
 **Status:** pending
 
