@@ -26,16 +26,20 @@ For example, keep list, search, pagination and routine edits together when they 
 
 ## 3. Get approval
 
-Recommend reasoning effort for each ticket based on its scope and acceptance criteria, the PRD and the code. Prefer the higher level when uncertain. Leave model compatibility to `/implement`.
+Estimate the reasoning still needed to implement and verify each ticket's acceptance criteria. Account for decisions already settled in the PRD, ADRs and prior discussion, and patterns available in existing code and tests. Leave model compatibility to `/implement`.
 
-| Difficulty | Recommended effort | Typical work |
-|---|---|---|
-| Simple | `low` | Copy edits, straightforward configuration, mechanical changes |
-| Routine | `medium` | Well-defined features and ordinary bug fixes |
-| Complex | `high` | Cross-module changes or intricate business rules |
-| Exceptional | `xhigh` | Architectural changes, concurrent state consistency or hard-to-diagnose failures |
+Start each ticket at `medium`. Adjust only on concrete evidence. Uncertainty, workload, file count, module boundaries, business importance and cost of failure alone never justify raising effort. Assess tickets independently without quotas.
 
-Show a numbered plan with each title, delivered behaviour, blockers, recommended effort and a brief reason for that level. Explain any splits. On revision, preserve previously approved levels for unchanged tickets.
+| Effort | Reasoning required |
+|---|---|
+| `low` | Mechanical edits with little judgment, such as applying an exact configuration change |
+| `medium` | Routine implementation or debugging with clear requirements and established patterns |
+| `high` | Design a solution, reconcile multiple constraints or work through intricate logic |
+| `xhigh` | Exceptional cases where tightly coupled constraints defeat standard approaches |
+
+For example, applying an existing retry policy across several modules can be `medium`. Designing a retry policy around conflicting requirements may warrant `high`. Consider `xhigh` if migration changes operation IDs, breaking deduplication, and the new protocol must distinguish valid retries from stale writes that could undo concurrent deletes.
+
+Show a numbered plan with each title, delivered behaviour, blockers, recommended effort and a brief reason for that level. For every `xhigh` recommendation, name the interacting constraints and explain why `high` would be insufficient. Explain any splits. On revision, preserve previously approved levels for unchanged tickets.
 
 Invite the user to adjust individual levels by ticket number along with any plan changes. Wait for approval before writing. Record the final approved level in each ticket, keeping the rationale in the plan.
 

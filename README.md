@@ -31,7 +31,9 @@ Invoke `/grill` and then `/to-spec` in the **same unbroken context window**. The
 
 Start with one ticket for the whole feature. Group related behaviours that share code and checks, including local preparatory refactors. Split when context, review, dependency or rollback risks warrant it. Allow room for debugging and rework. Recheck whether adjacent tickets can merge before presenting the plan.
 
-`/to-tickets` recommends a reasoning effort for each ticket and briefly explains why. Simple changes use `low`, routine work `medium`, complex work `high` and exceptionally difficult work `xhigh`. When uncertain, it favors the higher level. You can adjust individual tickets when approving the plan, for example, “Set 03 to `high` and approve the rest.” Each ticket records its approved level under **Reasoning effort**.
+`/to-tickets` starts each ticket at `medium` and explains its recommendation based on the reasoning still needed after accounting for prior decisions and existing implementations. Mechanical edits use `low`, routine work `medium`, and complex logic or design trade-offs `high`. Only exceptional cases where interacting constraints defeat standard approaches warrant `xhigh`. Each such recommendation must explain why `high` would be insufficient.
+
+Uncertainty, workload, file count, module boundaries, business importance and cost of failure alone never justify raising effort. There are no quotas. You can adjust individual tickets when approving the plan, for example, “Set 03 to `high` and approve the rest.” Each ticket records its approved level under **Reasoning effort**.
 
 Run `/implement` for the feature in context or pass a feature directory to process all remaining tickets. Pass a ticket path or number to select only that ticket. A pending ticket becomes eligible once all blockers are resolved. Legacy `ready-for-agent` means pending. Eligible tickets run in parallel in separate worktrees. Slots refill in ticket order as dependencies resolve. Execution falls back to one ticket at a time when parallelism or isolation is unavailable.
 
