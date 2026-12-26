@@ -41,7 +41,8 @@ Launch a **fresh, isolated context per ticket** without inherited conversation. 
 
 Ask the secondary to:
 
-- Read the ticket and its PRD in full. Review all linked designs in scope. Report any inaccessible required input before proceeding. Follow project rules, applicable glossary and ADRs. Explore relevant code and tests, choose the approach, implement the scope and run appropriate checks. Make changes only in the assigned checkout. Leave commits and ticket edits to the primary.
+- Read the ticket and its PRD in full. Review all linked designs in scope. Report any inaccessible required input before proceeding. Follow project rules and the applicable glossary. Explore relevant code and tests, choose the approach, implement the scope and run appropriate checks. Make changes only in the assigned checkout. Leave commits and ticket edits to the primary.
+- List filenames in the assigned checkout's `docs/adr/` and read the [applicable ADRs](../grilling/ADR-FORMAT.md) before implementation. Follow current decisions and report conflicts or suspected stale decisions to the primary by filename. Leave ADRs untouched.
 - Follow confirmed UI constraints. When possible, render the implementation in a browser and compare relevant states, interactions and viewport sizes. Report evidence, deviations and any unverified visual behaviour.
 - Resolve routine technical choices. Escalate unresolved conflicts or ambiguities affecting behaviour, compatibility or acceptance to the primary for user judgement before proceeding.
 - Return a short summary of changes, checks run and results, uncovered criteria and blockers. Include only actionable failure excerpts. Omit full diffs, passing logs and repeated requirements.

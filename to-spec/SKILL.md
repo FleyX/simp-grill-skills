@@ -22,9 +22,9 @@ Prefer existing test seams that reliably cover observable behaviour at reasonabl
 
 ## 3. Resolve related ADRs
 
-Read the relevant ADRs, including any listed in the `/grilling` handoff. If a conflict with an applicable ADR is still unresolved, ask for the missing decision before proceeding.
+List filenames in `docs/adr/` and read the [applicable ADRs](../grilling/ADR-FORMAT.md), including those cited in the `/grilling` handoff. Distinguish removed paths from active references. If code or requirements still conflict with an ADR, cite its filename and ask for the missing decision before proceeding.
 
-Reuse a current ADR that already records the settled decision. For decisions without one, write an ADR only if the decision is hard to reverse, surprising without context, and the result of a real trade-off. Use the [ADR format](../grilling/ADR-FORMAT.md), including a `Supersedes` link for a decision being replaced. Collect the relevant ADR numbers before writing the PRD.
+Reuse an existing ADR for the same decision. Record a new decision only if it is hard to reverse, surprising without context and the result of a real trade-off. Check the index and working tree for pre-existing changes before editing. Apply clarifications in place and follow the ADR guide for user-confirmed replacements and retirements.
 
 ## 4. Write the spec
 
@@ -63,7 +63,7 @@ What is explicitly not part of this spec.
 
 ## Related ADRs
 
-References by number to the relevant ADRs identified in step 3, or "None".
+List the current ADR filenames from step 3 (e.g. `use-redis-for-session-storage.md`), or "None".
 
 </spec-template>
 
@@ -75,8 +75,8 @@ References by number to the relevant ADRs identified in step 3, or "None".
 
 ## 6. Commit the glossary and ADR changes
 
-- Use the same-session `/grilling` handoff or the earlier edits in the conversation to identify this requirement's changes to `CONTEXT.md` and individual ADRs under `docs/adr/`. Include any ADR created by this invocation. On independent invocation, use the conversation to establish which earlier edits belong to this requirement.
-- Compare the staged and unstaged changes on each candidate path with the edits from the conversation. Leave any path with mixed or uncertain changes untouched and report it. Only commit explicitly verified document paths. Exclude all scratch artifacts and unrelated edits.
+- Use the same-session `/grilling` handoff or the conversation to identify this requirement's changes to `CONTEXT.md` and individual ADRs under `docs/adr/`. Include additions, edits and deletions from this invocation.
+- Compare staged and unstaged changes on each candidate path with the edits from the conversation. Treat both paths of a rename or replacement as one change. If any part is mixed or uncertain, leave the whole change untouched and report it. Only commit explicitly verified document paths. Exclude all scratch artifacts and unrelated edits.
 - If any eligible changes remain, use `git add -N -- <new-document-paths>` for eligible untracked documents, then `git commit --only -m "<message>" -- <document-paths>` to make one local commit. This preserves unrelated staged changes. If everything eligible is already committed or there are no eligible changes, skip the commit.
 - Report the commit SHA and paths, or why no commit was made, alongside the local PRD path. If Git fails, report the error and the documents still pending.
 

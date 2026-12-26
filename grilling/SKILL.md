@@ -10,12 +10,12 @@ disable-model-invocation: true
 
 Map the requirement as a decision tree. Ask only about unresolved choices that materially affect the outcome, scope, user preferences, compatibility or hard-to-reverse commitments. Surface contradictions and real trade-offs. Reuse prior answers. Choose sensible defaults for low-impact details.
 
-Look up discoverable facts yourself. For development work, read the project glossary (`CONTEXT.md` if present) and relevant ADRs under `docs/adr/` before the first round. Check which decisions are current via [supersession links](./ADR-FORMAT.md). Verify claims about existing behaviour against the code. Delegate longer investigations when useful and supported. Ask independent questions while facts are pending. Verify relevant facts before asking dependent questions.
+Look up discoverable facts yourself. Before the first round of development work, read the project glossary (`CONTEXT.md` if present), list filenames in `docs/adr/` and read the [applicable ADRs](./ADR-FORMAT.md). Verify claims about existing behaviour against the code. Delegate longer investigations when useful and supported. Ask independent questions while facts are pending. Verify relevant facts before asking dependent questions.
 
 Ask all material questions whose prerequisites are settled together. Give each a stable number and a recommendation a “yes” can accept. Wait for answers, then recompute what remains. Defer dependent questions until their prerequisites are settled.
 
 - Sharpen vague terms by proposing a canonical meaning. Flag conflicts with the glossary or code and use concrete edge cases to clarify boundaries.
-- For a conflict with a current ADR, cite its number and ask whether to revise the requirement or reopen the decision.
+- If the requirement or code conflicts with an ADR, cite its filename and ask whether to uphold, revise or retire the decision.
 - Keep questions at the requirement and domain level. Ask about implementation details only when they affect observable behaviour, external contracts, data compatibility or a hard-to-reverse decision.
 - For new pages, substantial UI changes, complex interactions or requested sketches, apply [UI design confirmation](./UI-DESIGN.md) **during each relevant round**. Show the current module as soon as its structure is clear. Use feedback to refine the next questions.
 
@@ -26,13 +26,13 @@ For discussion-only requests, create or change no files, including sketches. Sho
 For project work, check for pre-existing changes before the first edit to each document, including the index and working tree when using Git. Preserve those edits and track this requirement's changes separately. Write settled knowledge during the interview without a separate approval for each file. Create files only when needed.
 
 - At each round's end, batch stable new or revised domain terms into the root [glossary](./CONTEXT-FORMAT.md). Defer unsettled terms. Keep requirements, decisions and implementation notes out of it.
-- Record a settled decision promptly using the [ADR format](./ADR-FORMAT.md) only when **all three** hold. It is hard to reverse, surprising without context and the result of a real trade-off. For an accepted replacement, write a new ADR linking to the superseded one. Never edit an earlier ADR.
+- Follow the [ADR format](./ADR-FORMAT.md). Record a settled decision promptly only when **all three** hold. It is hard to reverse, surprising without context and the result of a real trade-off. Clarify existing ADRs in place. Remove a decision only after the user confirms its replacement or retirement.
 
 Leave changes uncommitted. Do not write a PRD, create tickets, implement the task or invoke another skill during the interview.
 
 ## Confirm and stop
 
-Once material choices are settled and relevant facts verified, check consistency across affected screens. Summarize scope, agreed behaviour, decisions, consequential assumptions, confirmed designs with paths and explicit waivers. Include changed document paths, relevant ADR numbers, a brief account of edits and any pre-existing changes. Ask for confirmation and wait. Stop once confirmed. Approval of a sketch, the summary or a request to “continue” alone does not authorize work.
+Once material choices are settled and relevant facts verified, check consistency across affected screens. Summarize scope, agreed behaviour, decisions, consequential assumptions, confirmed designs with paths and explicit waivers. Cite relevant ADRs by filename. List document paths added, edited or removed, briefly explaining the changes and any pre-existing edits. Ask for confirmation and wait. Stop once confirmed. Approval of a sketch, the summary or a request to “continue” alone does not authorize work.
 
 After seeing the summary, the user can explicitly authorize either route:
 

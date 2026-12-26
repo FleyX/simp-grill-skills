@@ -26,7 +26,8 @@ Stop immediately on a failed command, missing merge base or empty diff. Give bot
 
 - Use the user-supplied requirements first, otherwise follow matching tickets under `.scratch/*/issues/` to their PRD. Ask if the source is ambiguous or missing. If none exists, mark spec coverage unavailable and still review standards. Avoid inferring intent from unrelated historical PRDs.
 - For UI changes, resolve relevant approved designs and scoped waivers from these sources using [UI design confirmation](../grilling/UI-DESIGN.md). Pass absolute read-only design paths from the original checkout. Local design evidence is separate from the pinned Git diff. If confirmation or files are missing, report a coverage gap and continue reviewing what can be verified.
-- Locate applicable project instructions, coding standards, contribution guides, lint rationale and ADRs. Documented project rules take precedence over generic preferences.
+- Locate applicable project instructions, coding standards, contribution guides and lint rationale. Documented project rules take precedence over generic preferences.
+- List ADR filenames at the pinned tip with `git ls-tree --name-only <tip-sha> -- docs/adr/`. Read [applicable ADRs](../grilling/ADR-FORMAT.md) at that same tip. Report conflicts or suspected stale decisions by filename. Leave ADRs untouched.
 
 ## 3. Dispatch two independent reviews
 

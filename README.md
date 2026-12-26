@@ -33,11 +33,26 @@ Both routes verify the result against confirmed designs. In the feature workflow
 
 ## Local records
 
-- `CONTEXT.md` is the versioned project glossary. Update settled terms together after each round. ADRs under `docs/adr/` record only decisions that are hard to reverse, surprising without context and based on real trade-offs. Supersede decisions with new ADRs. Keep interview edits uncommitted.
+- `CONTEXT.md` is the versioned project glossary. Update settled terms together after each round. Keep interview edits uncommitted.
+- `docs/adr/` holds one [ADR](./grilling/ADR-FORMAT.md) per current decision. Record only decisions that are hard to reverse, surprising without context and based on real trade-offs.
 - Initialize a missing `.scratch/.gitignore` with `*` during workspace creation or migration. Preserve custom rules. Existing tracked files require separate attention.
 - Create `.scratch/<feature>/design/` at the first sketch, including for direct execution. Keep the latest version of each design during the interview.
 - `.scratch/<feature>/prd.md` shares this requirement's interview directory. The PRD and referenced designs form an immutable snapshot of intent. Use a fresh directory for a new requirement, even when names collide. Code and tests describe current behaviour.
 - `.scratch/<feature>/issues/NN-slug.md` holds a ticket and its PRD and design references. Preserve existing plans and completion records on reruns. Keep PRDs and designs when cleaning up tickets. Never commit scratch artifacts.
+
+### Working with ADRs
+
+List filenames first and read only relevant decisions. Use descriptive kebab-case names such as `use-redis-for-session-storage.md`. Interview summaries and PRDs cite these filenames. Git preserves committed history, so old PRD references may point to files that have since changed or disappeared.
+
+`/grilling` and `/to-spec` can add ADRs and clarify them in place. If code or requirements conflict with a decision, ask the user to resolve it. Once the user confirms a replacement, remove the old file and create the new one. For a confirmed retirement, just remove the file. The other skills report conflicts and suspected stale decisions without editing ADRs.
+
+### One-time migration of numbered ADRs
+
+Migrate only on explicit request. Until then, use the project's existing rules for numbered ADRs.
+
+1. Check for uncommitted edits and preserve them. Review the old collection once. Follow `Supersedes` links from accepted decisions only. A proposal cannot retire a decision. Ask the user about uncertain status, partial replacements or suspected obsolete decisions.
+2. Keep each current decision in its own descriptive, unnumbered file. Preserve the rationale and any still-applicable constraints. Remove obsolete status fields and replacement links. Remove superseded files and confirmed retirements. Keep pending proposals outside `docs/adr/`.
+3. Update live references, leave frozen PRDs intact and verify the resulting filenames and diff. Git can recover only committed versions.
 
 ## Ticket size and execution
 

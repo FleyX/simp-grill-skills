@@ -8,7 +8,9 @@ disable-model-invocation: true
 
 ## 1. Establish scope
 
-Read the full PRD from the conversation's `/to-spec` handoff or an explicit path. A fresh context requires an explicit path. If missing, ask for it and stop. Reuse existing knowledge of the code and tests. Explore selectively where size, risk or dependencies are unclear. Follow applicable ADRs and `CONTEXT.md` vocabulary.
+Read the full PRD from the conversation's `/to-spec` handoff or an explicit path. A fresh context requires an explicit path. If missing, ask for it and stop. Reuse existing knowledge of the code and tests. Explore selectively where size, risk or dependencies are unclear. Use `CONTEXT.md` vocabulary.
+
+List filenames in `docs/adr/` and follow the [applicable ADRs](../grilling/ADR-FORMAT.md), including any current decisions referenced by the PRD. Report conflicts or suspected stale decisions by filename. Leave ADRs untouched.
 
 Use the PRD's feature directory under `.scratch/`. For an external PRD, reuse the plan referencing that exact path if present. Otherwise choose an unused local feature directory and keep the original PRD reference. If `issues/` already contains work, show the existing plan and statuses. Stop before replanning unless the user explicitly requests a revision. On revision preserve completed work, IDs, commit records and valid dependencies. Append new IDs after the highest existing number. Never silently overwrite or mix plans.
 

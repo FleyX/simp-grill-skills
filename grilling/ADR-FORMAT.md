@@ -1,10 +1,22 @@
 # ADR Format
 
-ADRs live in `docs/adr/` with sequential numbering: `0001-slug.md`, `0002-slug.md`. Create the directory lazily — only when the first ADR is needed. Scan for the highest existing number and increment by one.
+Keep only accepted, current decisions in `docs/adr/`. Create the directory with the first ADR. Each file records one decision that can change independently. Use Git for history.
 
-ADRs are **snapshots**. When a decision is replaced, add a `Supersedes` line to the new ADR with links to the earlier ADRs it replaces. Keep the earlier files intact. Check the `Supersedes` links in newer ADRs to determine which decisions are current. A proposed ADR takes effect only when the replacement decision is accepted.
+## Find applicable decisions
 
-Place the link after the new ADR's title, for example `**Supersedes:** [ADR-0003](./0003-old-decision.md)`.
+List filenames first. Treat every ADR in the directory as current and read only relevant files. Include explicitly cited files and plausible matches when scope is unclear. If an old PRD cites a missing file, check the current decisions for that scope and report any unresolved conflict by filename.
+
+For an unmigrated numbered collection, keep its existing conventions. Check later accepted decisions for replacement links and ignore proposals. Migrate only on explicit request.
+
+## Maintain decisions
+
+Only `/grilling` and `/to-spec` maintain ADRs. Check for existing edits before touching any affected path. Preserve unrelated changes.
+
+- Name a new file in unnumbered kebab-case. Express the action, subject and relevant scope, e.g. `use-redis-for-session-storage.md`. Reuse an existing ADR for the same decision.
+- Edit clarifications, rationale and corrections in place. Keep the filename accurate.
+- If a relevant ADR appears obsolete or conflicts with code or requirements, cite the filename and evidence. Ask the user whether to keep, replace or retire the decision. Code alone cannot retire a decision.
+- For a confirmed replacement, remove the old file and write the new decision in a new file. For a confirmed retirement without a replacement, delete the file. Preserve any still-applicable decisions if an older file combined several.
+- Track both paths of a rename or replacement together. Update live references and leave frozen PRDs untouched.
 
 ## Template
 
@@ -20,7 +32,6 @@ That's it. An ADR can be a single paragraph. The value is in recording *that* a 
 
 Only when they add genuine value — most ADRs won't need them:
 
-- **Status** frontmatter (`proposed | accepted`)
 - **Considered Options** — when the rejected alternatives are worth remembering
 - **Consequences** — when non-obvious downstream effects need calling out
 
