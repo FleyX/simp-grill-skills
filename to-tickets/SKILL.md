@@ -12,6 +12,8 @@ Read the full PRD from the conversation's `/to-spec` handoff or an explicit path
 
 Use the PRD's feature directory under `.scratch/`. For an external PRD, reuse the plan referencing that exact path if present. Otherwise choose an unused local feature directory and keep the original PRD reference. If `issues/` already contains work, show the existing plan and statuses. Stop before replanning unless the user explicitly requests a revision. On revision preserve completed work, IDs, commit records and valid dependencies. Append new IDs after the highest existing number. Never silently overwrite or mix plans.
 
+For UI work, apply [UI design confirmation](../grilling/UI-DESIGN.md) to the PRD and any explicit supplemental input, including for external or legacy PRDs. Read the relevant approved designs. Pause affected planning if a screen requires confirmation and has neither a readable approved design nor an explicit waiver. Identify the missing input. Preserve the original PRD. Never auto-invoke a prior stage.
+
 ## 2. Start with one ticket
 
 Aim for the fewest tickets that a fresh development agent per ticket can reliably implement and verify. Multiple stories and acceptance criteria can belong together. Each ticket should deliver a complete, reviewable outcome across the relevant layers.
@@ -20,7 +22,7 @@ Aim for the fewest tickets that a fresh development agent per ticket can reliabl
 - Split only for a concrete reason such as excessive context or review load, independent rollback risk, unrelated domains or a prerequisite that must land separately. Separate stories, files, layers or opportunities for parallelism alone do not justify splitting.
 - Include local preparatory refactors with the behaviour they enable. Separate a broad or risky prerequisite when it needs independent verification.
 - For wide migrations that cannot land safely together, expand first, migrate in independently green batches, then remove the old form after every batch lands.
-- Before presenting, merge adjacent work that would repeat the same exploration, setup or checks unless a split reason still applies. Verify complete PRD coverage and an acyclic graph of real prerequisites.
+- Before presenting, merge adjacent work that would repeat the same exploration, setup or checks unless a split reason still applies. Verify complete PRD coverage and an acyclic graph of real prerequisites. Map approved screens to the tickets that deliver them. Include observable design constraints in their acceptance criteria without duplicating the design itself.
 
 For example, keep list, search, pagination and routine edits together when they share the same model and tests. A separate import workflow with retries and its own test environment may warrant a second ticket.
 
@@ -55,6 +57,8 @@ Write one local file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.m
 
 **PRD:** <path>
 
+**UI design:** <covered screens and confirmed paths relative to this ticket, e.g. ../design/user-list.html, or explicit waivers by scope. Omit for unrelated work.>
+
 **What to build:** <user-visible outcome and scope>
 
 **Blocked by:** <ticket numbers or None>
@@ -68,4 +72,4 @@ Write one local file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.m
 
 </ticket-template>
 
-Eligibility requires a pending ticket with all blockers resolved. Keep tickets out of Git and preserve the PRD when cleaning up. Present the paths and stop. Only a later explicit `/implement` request authorizes development. If you cross this boundary, stop, disclose and preserve the work.
+Eligibility requires a pending ticket with all blockers resolved. Verify design references resolve to the intended approved files, including for external PRDs. Keep tickets out of Git and preserve the PRD and designs when cleaning up. Present the paths and stop. Only a later explicit `/implement` request authorizes development. If you cross this boundary, stop, disclose and preserve the work.

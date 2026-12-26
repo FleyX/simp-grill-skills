@@ -6,26 +6,38 @@ Local-first skills for feature development, adapted from [mattpocock/skills](htt
 
 ## Choosing a workflow
 
-Use `/grilling` for a standalone interview in any domain. It groups questions about material choices, suggests answers and asks for confirmation. It keeps the agreement in the conversation and stops. For small tasks, explicitly request execution after seeing the summary to proceed directly.
+Start with `/grilling` in any domain. It groups material questions into rounds, recommends answers and maintains relevant project terms, decisions and UI sketches. Ask for discussion only to keep all files untouched.
 
-For feature development, invoke each stage explicitly after seeing the previous result. Approving a result, saying “continue” or listing later stages in advance does not authorize a transition. On a boundary violation, stop, disclose and preserve the work. You can start at a later stage with sufficient input. Missing information prompts a request for that input.
+The interview stops at confirmation. After seeing the summary, choose how to proceed:
+
+- **Direct execution.** Explicitly ask the current agent to implement and verify the agreement. No PRD or tickets are required. Verified glossary and ADR edits follow the task's commit policy and stay uncommitted unless you request a commit.
+- **Feature workflow.** Invoke `/to-spec` in the **same unbroken context window** to reuse interview decisions, document changes and the design directory. Invoke each later stage explicitly after seeing the previous result.
 
 | Skill | Result |
 |---|---|
-| `/grill` | Reuses the interview method, updates stable glossary terms together each round and records significant decisions. |
-| `/to-spec` | Writes a local PRD and commits only verified glossary and ADR edits for this requirement. Chooses routine test seams independently. |
-| `/to-tickets` | Proposes a plan, explains necessary splits and writes tickets after approval. A fresh session requires an explicit PRD path. |
+| `/grilling` | Summarizes the agreement, relevant glossary and ADR edits, confirmed sketches and waived scope. |
+| `/to-spec` | Saves a local PRD with design references and commits only verified glossary and ADR edits for this requirement. |
+| `/to-tickets` | Proposes a plan, explains necessary splits and writes tickets with applicable design references after approval. A fresh session requires an explicit PRD path. |
 | `/implement` | Delegates eligible tickets in parallel and reviews and commits each separately. |
-| `/code-review` | Optional, manual review of committed changes from a specified reference. |
+| `/code-review` | Optional, manual review of committed changes from a specified reference, including design consistency. |
 
-Invoke `/grill` and then `/to-spec` in the **same unbroken context window**. The spec can also start independently from a conversation with sufficient requirements. Testing questions are reserved for decisions affecting acceptance, coverage gaps, external systems, additional costs or requested user involvement.
+Approving a sketch or stage result, saying “continue” or listing later steps in advance does not authorize execution or a transition. On a boundary violation, stop, disclose and preserve the work. Start at any stage with sufficient input. For instance, `/to-spec` can work independently from a conversation with sufficient requirements. Testing questions are reserved for decisions affecting acceptance, coverage gaps, external systems, additional costs or requested user involvement.
+
+## UI design confirmation
+
+Follow the [design guide](./grilling/UI-DESIGN.md) for new pages, major layout or hierarchy changes, complex dialogs, forms and workflows. Simple fields, local styling or copy edits and fixes restoring existing behaviour usually need no sketch. You can request one, reuse an approved design or explicitly waive confirmation for a given scope.
+
+For example, confirm the user list and filters before moving to the creation form. Sketch just the modules under discussion, usually as one previewable medium-fidelity HTML proposal. Reconfirm only affected screens when later decisions change them.
+
+Both routes verify the result against confirmed designs. In the feature workflow the PRD records design constraints and waivers, tickets reference the relevant screens and the primary passes absolute paths from the original checkout to each developer. Check key states, interactions and responsive layouts in a browser when possible. Report verification gaps. Pause affected work for user judgement on material design changes. Missing required designs or approval block only affected work without automatically invoking earlier skills.
 
 ## Local records
 
-- `CONTEXT.md` is the versioned project glossary. ADRs under `docs/adr/` record decisions only when hard to reverse, surprising without context and based on real trade-offs. Supersede decisions with new ADRs. Leave mixed or uncertain document edits uncommitted.
-- `.scratch/.gitignore` contains `*`. Initialize it during workspace creation or migration, preserving custom rules. Existing tracked files require separate attention. Routine work reuses the local setup without checking the root ignore file.
-- `.scratch/<feature>/prd.md` is an immutable snapshot of intent. Use a new feature directory for a new requirement, even when names collide. Code and tests describe current behaviour.
-- `.scratch/<feature>/issues/NN-slug.md` holds one temporary ticket and its PRD reference. Preserve existing plans and completion records on reruns. Keep PRDs when cleaning up tickets. Never commit either artifact.
+- `CONTEXT.md` is the versioned project glossary. Update settled terms together after each round. ADRs under `docs/adr/` record only decisions that are hard to reverse, surprising without context and based on real trade-offs. Supersede decisions with new ADRs. Keep interview edits uncommitted.
+- Initialize a missing `.scratch/.gitignore` with `*` during workspace creation or migration. Preserve custom rules. Existing tracked files require separate attention.
+- Create `.scratch/<feature>/design/` at the first sketch, including for direct execution. Keep the latest version of each design during the interview.
+- `.scratch/<feature>/prd.md` shares this requirement's interview directory. The PRD and referenced designs form an immutable snapshot of intent. Use a fresh directory for a new requirement, even when names collide. Code and tests describe current behaviour.
+- `.scratch/<feature>/issues/NN-slug.md` holds a ticket and its PRD and design references. Preserve existing plans and completion records on reruns. Keep PRDs and designs when cleaning up tickets. Never commit scratch artifacts.
 
 ## Ticket size and execution
 
@@ -101,7 +113,9 @@ install.bat [target-directory]
 
 The default target is `~/.agents/skills` on Linux/macOS and `%USERPROFILE%\.agents\skills` on Windows. Both scripts copy every skill directory and overwrite same-named files when run again.
 
-To symlink the skill directories instead:
+Use `/grilling` after upgrading. The installers use Git to recognize the previous release's `grill/SKILL.md` and rename it to `SKILL.md.disabled`, preserving its contents. If verification fails or a backup already exists, review the warning and move any obsolete entry aside. For symlink installations, remove the old link separately.
+
+You can also install with symlinks.
 
 ```sh
 for skill_dir in "$PWD"/*/; do

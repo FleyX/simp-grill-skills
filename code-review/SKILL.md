@@ -25,6 +25,7 @@ Stop immediately on a failed command, missing merge base or empty diff. Give bot
 ## 2. Identify sources
 
 - Use the user-supplied requirements first, otherwise follow matching tickets under `.scratch/*/issues/` to their PRD. Ask if the source is ambiguous or missing. If none exists, mark spec coverage unavailable and still review standards. Avoid inferring intent from unrelated historical PRDs.
+- For UI changes, resolve relevant approved designs and scoped waivers from these sources using [UI design confirmation](../grilling/UI-DESIGN.md). Pass absolute read-only design paths from the original checkout. Local design evidence is separate from the pinned Git diff. If confirmation or files are missing, report a coverage gap and continue reviewing what can be verified.
 - Locate applicable project instructions, coding standards, contribution guides, lint rationale and ADRs. Documented project rules take precedence over generic preferences.
 
 ## 3. Dispatch two independent reviews
@@ -35,7 +36,7 @@ Give each agent the frozen comparison and relevant sources. Ask for concise find
 
 **A — Correctness and regressions.** Trace changed behaviour through callers and failure paths. Prioritize data loss, incorrect results, broken existing behaviour, boundary cases, concurrency, consistency and resource cleanup. Check whether tests exercise the important risks and would detect failures.
 
-**B — Requirements and standards.** Check the agreed scope for missing, partial, incorrect or unrequested behaviour. Cite the requirement or documented rule for each violation. Distinguish binding rules from judgement calls. Consider naming, duplication, coupling, misplaced responsibilities, scattered changes and unnecessary abstraction only where they cause concrete maintenance problems.
+**B — Requirements and standards.** Check the agreed scope for missing, partial, incorrect or unrequested behaviour. Cite the requirement or documented rule for each violation. Check for omitted screens or states, changes to layout, hierarchy, primary actions, responsive behaviour and flows, and material deviations without approval. Distinguish binding rules from judgement calls. Consider naming, duplication, coupling, misplaced responsibilities, scattered changes and unnecessary abstraction only where they cause concrete maintenance problems.
 
 ## 4. Verify and report
 
